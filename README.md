@@ -14,6 +14,16 @@ Turn a DIY ESP32 display into a live status screen for Hermes Agent. Follow Tele
 
 Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) and name your goal. Even with a small model you can take one step at a time. If Hermes serves your current Telegram chat, it can guide you through the Windows demo or help plan a separate test installation while that chat stays online.
 
+### Which files do I need?
+
+| What you have | Where to start |
+| --- | --- |
+| A repository checkout or an extracted source ZIP | Run the demo from the folder containing `plugin.yaml` and `client/`. This folder corresponds to `viewer/` in the test kit. |
+| The separate alpha.6 Test Kit | Open `START-HERE.md`. For an offline plugin install, place `viewer/INSTALL_FOR_AI.md` and the `.bundle` from `gateway/` together on Linux. Follow G1, G2A and G3. |
+| A Linux test machine with access to the GitHub repository | Use G2B instead of G2A only if you choose a GitHub install. This route still needs a live download check. |
+
+The repository ZIP has no Git bundle. See the [offline installation results](docs/verification.md#offline-guide-rehearsal) for the exact kit and revision tested.
+
 ## Try the 18-second demo
 
 Use Python 3.11 or newer with Tk installed. If you downloaded the source ZIP, extract it first. Open a terminal in the folder that contains `plugin.yaml` and `client/`.

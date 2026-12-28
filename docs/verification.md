@@ -12,17 +12,33 @@ On 28 December 2026 a Windows computer drove one preflashed ST7789 240 × 240 di
 | One wrapped scheduled report on alpha.5 | The report was already pending when the viewer started. The TV showed a bell with 1 on STANDBY. After `/tvseen`, the bell disappeared and a fresh snapshot confirmed zero. |
 | USB viewer with the two-second hold | Local samples requested STANDBY immediately after each final frame. The viewer waited 2.019 seconds after the DONE acknowledgment and 2.020 seconds after the ERROR acknowledgment before sending STANDBY. The board acknowledged all seven frames. |
 | Stock alpha.6 viewer on the same TV | A fresh Windows environment installed Pillow 12.3.0 and pySerial 3.5. The USB demo exited successfully in 18.4 seconds including startup. The original viewer resumed and received a USB acknowledgment. |
-| Alpha.6 in two fresh Hermes profiles | On 29 December 2026 the local Git bundle installed at the pinned revision in both the default in-process mode and the separate plugin host. Both profiles passed all checks below. |
+| Alpha.6 in two fresh Hermes profiles | On 29 December 2026 the local Git bundle installed at the pinned revision in both the default in-process mode and the separate plugin host. Both passed the fresh profile checks. |
+| Offline guide on Linux | In a separate in-process run, the six commands in G1, G2A and G3 created a fresh profile, installed the pinned source with activation deferred, then enabled it and set one test sender. |
 
 The timing test used a simulated error. The stock USB demo used sample counts. The live Telegram and scheduled report rows describe the earlier alpha.5 pilot.
 
 ### Fresh profile results
 
-The CLI installed commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82` from a local Git URL inside a networkless container. Both installations matched all 38 files in the source ZIP. The test verified the installation pin, enabled state and readback of a single allowed sender. The [installation guide](install.md) describes those commands.
+The CLI installed commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82` from a local Git URL inside a networkless container. Both installations matched the 38 tracked files in the source ZIP for that commit. The test kit also contains newer documentation for the viewer and a separate Git bundle for installation. The test verified the installation pin, enabled state and readback of a single allowed sender. The [installation guide](install.md) describes those commands.
 
 The gateway plugin manager registered both bell commands. With an empty sender list, a simulated request produced no status file. With a configured sender, two standby updates had increasing timestamps. An unauthorized sender left the display idle. An authorized test turn passed through THINKING, SEARCHING, THINKING, DONE and STANDBY. Unloading removed both commands and stopped the writer.
 
 The lab used synthetic events. It did not contact Telegram, GitHub or a USB device. The next independent checks cover another computer, a second display, a live Telegram turn on alpha.6 and a clean firmware build.
+
+### Offline guide rehearsal
+
+On 29 December 2026 a disposable Linux container ran the shell commands from [INSTALL_FOR_AI.md](../INSTALL_FOR_AI.md) using the Hermes CLI in its default `in_process` mode. The only substitution was a synthetic numeric sender ID. The container had no network access and no production profile mounted.
+
+| Step | Evidence |
+| --- | --- |
+| G1 | Hermes created a new profile with no Tiny TV installation. |
+| G2A | The script rejected a corrupted bundle, a mismatched revision and an existing checkout. The valid bundle restored two commits. The checkout, installed files and recorded revision matched the pin above. The plugin remained inactive. |
+| G3 | Hermes listed alpha.6 as enabled. An empty sender list produced no output. With one configured sender, two standby heartbeats advanced, an unrelated sender left the screen idle and an authorized synthetic turn reached DONE and returned to STANDBY. |
+| Cleanup | Unloading removed both commands and stopped the writer. The default profile had no Tiny TV installation or data. The test container disappeared and the running gateway retained its identity, start time and restart count. |
+
+The exact shell rehearsal covered the local bundle only. The separate host-mode check used the Python CLI entry point. GitHub download, Telegram delivery and physical output were outside this run.
+
+The tested `Hermes-Tiny-TV-0.1.0-alpha.6-Test-Kit.zip` was 146,412 bytes. Its SHA-256 was `50ac129b61b9807b32ac7246a1400775357cf9be93c4fb86ec5a5f6159c1ae4d`. This identifies the entire kit. G2A checks the smaller Git bundle inside it.
 
 ## Check one scheduled report
 
