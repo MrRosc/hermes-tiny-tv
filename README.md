@@ -16,7 +16,7 @@ How many pixels does the Tiny TV have compared with the original Game Boy? Watch
   <img src="docs/media/hermes-tiny-tv.gif" width="576" alt="A Telegram message is sent. The phone moves aside to reveal the TV switching from WORKING to SEARCHING, back to WORKING, then DONE and STANDBY.">
 </p>
 
-The answer is **2.5× as many pixels**. This five-second clip condenses a real Telegram exchange.
+This five-second clip condenses a real Telegram exchange.
 
 Both GIFs show a custom theme. The default viewer displays colored captions on black. [Start your own theme](docs/themes.md) with a single PNG.
 
@@ -156,3 +156,11 @@ See [architecture](docs/architecture.md) for overlapping calls and timeouts, [th
 The [MIT License](LICENSE) covers the original Hermes Tiny TV code and documentation. Copyright (c) 2026 MrRosc.
 
 The license excludes personal theme artwork and third-party projects, including [GrenkaGenka's display firmware](https://github.com/GrenkaGenka/esp32_lcd) and [browser controller](https://github.com/GrenkaGenka/espdisp-web). Check the terms for those projects and any images you plan to share.
+
+<details>
+<summary>🎮 Still wondering about the Game Boy?</summary>
+
+<p>Your 240 × 240 Tiny TV has <strong>2.5 times as many pixels</strong> as the <a href="https://www.nintendo.com/en-gb/Hardware/Nintendo-History/Game-Boy/Game-Boy-627031.html">original Game Boy</a> (160 × 144).</p>
+
+<p><code>57,600 ÷ 23,040 = 2.5</code></p>
+</details>
