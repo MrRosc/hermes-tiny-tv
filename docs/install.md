@@ -120,6 +120,25 @@ Try a normal request. Look for THINKING and a return to STANDBY. For the optiona
 
 For an already configured USB display, close the desktop viewer and follow `docs/hardware.md`. Install `client/requirements.txt` and add `--port COM12` to the live viewer command, replacing COM12 with the actual port.
 
+## Telegram command menu
+
+In your private chat with the bot, open **Menu** and look for `/tvseen`. Tap it only after reviewing **all** pending reports. It immediately clears every title the plugin has counted, even if you have not opened a report. To check the count without clearing it, use `/tvbell`.
+
+Hermes Agent 1.1.1 lists up to 60 commands by default. If the menu fills up, pin the bot's reply to `/tvbell on` and tap the highlighted `/tvseen` there. This shortcut needs no configuration change.
+
+If you manage the test bot and prefer the menu, you can give these two commands [priority in Hermes](https://hermesagent.com/docs/user-guide/messaging/telegram). Merge the following settings into the test profile's `config.yaml`. Keep existing keys and priority entries. If you already use a custom priority mode, review its ordering before changing it.
+
+```yaml
+platforms:
+  telegram:
+    extra:
+      command_menu:
+        priority_mode: prepend
+        priority: [tvseen, tvbell]
+```
+
+Check **Menu** after the test gateway next starts with the plugin enabled. This changes the bot's menu for other users too and may push two commands out of view. The plugin still accepts bell commands only from the configured account in a private chat. To undo the menu change, restore the previous settings before the next planned start.
+
 ## Stop the test
 
 Close the viewer. If you started a foreground test gateway, stop that process with Ctrl+C. To disable this plugin for future test runs, use the same test profile.

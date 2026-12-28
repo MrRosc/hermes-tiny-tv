@@ -121,7 +121,9 @@ Configure one Telegram ID in `allowed_senders` and use that account's private ch
 | `/tvseen` | Clear all reports the plugin has observed so far. The current activity stays on screen. |
 | `/tvbell off` | Stop watching and remove the plugin's bell data. Activity still works. |
 
-**Skip the typing.** Pin the bot's reply to `/tvbell on` in your private chat. After reviewing all pending reports, tap the highlighted `/tvseen` in that message. [Telegram sends the command immediately](https://core.telegram.org/bots/features#commands), clearing the whole count. If your app shows plain text, send `/tvseen` yourself.
+**Skip the typing.** After reviewing **all** pending reports, tap **Menu → /tvseen** in the bot's private chat. [Telegram sends the command immediately](https://core.telegram.org/bots/features#commands). This clears the entire count, including any reports you missed.
+
+If the command is missing, tap the highlighted `/tvseen` in the bot's reply to `/tvbell on`. Pin that reply for next time, or [add the command to the Telegram menu](docs/install.md#telegram-command-menu). You can always type `/tvseen`.
 
 The number counts **distinct report titles awaiting acknowledgment**. Two chunks of a morning briefing count once. A second briefing with the same title counts again after you clear the bell. Opening a chat does not clear the count. The [Telegram Bot API](https://core.telegram.org/bots/api#update) provides no read receipt for this private chat.
 
