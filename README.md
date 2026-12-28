@@ -1,14 +1,30 @@
 # Hermes Tiny TV
 
-**Big intelligence. Tiny TV.**
+![Big intelligence. Tiny TV. A miniature display follows Hermes from a Telegram request through a web search to the finished reply.](docs/media/hermes-tiny-tv-banner.gif)
 
-Turn a DIY ESP32 display into a live status screen for Hermes Agent. Follow Telegram tasks on a 240 × 240 mini TV. When Hermes starts a web search, the display shows **SEARCHING**. When it delegates a task, the display shows **WAITING**. Choose your own pictures and captions for all [12 states](docs/themes.md).
+Send a request to **Hermes Agent** in Telegram and watch a DIY 240 × 240 ESP32 display follow along. A web search shows **SEARCHING**. A delegated task shows **WAITING**. Choose your own pictures and captions for all [12 states](docs/themes.md).
 
-**Scheduled reports** can light up a small gold bell beside the current picture. Clear the count from the same Telegram chat while Hermes keeps working. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
+[See it in action](#see-it-in-action) · [Try the desktop demo](#try-the-18-second-demo) · [Install in a fresh Hermes profile](docs/install.md) · [Ask Hermes for help](#ask-hermes-for-help)
 
-**Development preview · 0.1.0-alpha.6** · The USB viewer now holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
+**Scheduled reports** can light up a small gold bell beside the picture. Send [`/tvseen`](#turn-on-the-bell-in-telegram) in the same chat to clear the count while Hermes keeps working. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
 
-**[Install in a fresh Hermes profile](docs/install.md)** or start with the desktop demo below. The alpha.6 Git bundle passed both plugin isolation modes in disposable profiles. See [what we tested](docs/verification.md#tested-setup) for the separate USB and Telegram checks. Independent testing on a second computer and display is still pending.
+## See it in action
+
+How many pixels does the Tiny TV have compared with the original Game Boy? Watch the TV change expression as Hermes looks up the screen resolution and calculates the answer.
+
+<p align="center">
+  <img src="docs/media/hermes-tiny-tv.gif" width="576" alt="A Telegram message is sent. The phone moves aside to reveal the TV switching from WORKING to SEARCHING, back to WORKING, then DONE and STANDBY.">
+</p>
+
+The answer is **2.5× as many pixels**. This five-second clip condenses a real Telegram exchange.
+
+Both GIFs show a custom theme. The default viewer displays colored captions on black. [Start your own theme](docs/themes.md) with a single PNG.
+
+## Development preview
+
+In **0.1.0-alpha.6**, the USB viewer holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
+
+The alpha.6 Git bundle passed both plugin isolation modes in disposable profiles. See [what we tested](docs/verification.md#tested-setup) for the separate USB and Telegram checks. Independent testing on a second computer and display is still pending.
 
 ## Ask Hermes for help
 
