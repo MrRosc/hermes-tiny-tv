@@ -10,6 +10,10 @@ Turn a DIY ESP32 display into a live status screen for Hermes Agent. Follow Tele
 
 **[Install in a fresh Hermes profile](docs/install.md)** or start with the desktop demo below. The alpha.6 Git bundle passed both plugin isolation modes in disposable profiles. See [what we tested](docs/verification.md#tested-setup) for the separate USB and Telegram checks. Independent testing on a second computer and display is still pending.
 
+## Ask Hermes for help
+
+Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) and name your goal. Even with a small model you can take one step at a time. If Hermes serves your current Telegram chat, it can guide you through the Windows demo or help plan a separate test installation while that chat stays online.
+
 ## Try the 18-second demo
 
 Use Python 3.11 or newer with Tk installed. If you downloaded the source ZIP, extract it first. Open a terminal in the folder that contains `plugin.yaml` and `client/`.
