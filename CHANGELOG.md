@@ -1,35 +1,36 @@
 # Changelog
 
-## Unreleased
+## Hermes Tiny TV 0.1.0-alpha.6 development preview
 
+- Hold DONE and ERROR for two seconds after the TV acknowledges the first frame. This keeps the final picture visible even when a status update arrives late. New activity or a lost connection takes priority. Bell updates do not restart the timer.
+- Add [hardware test results](docs/verification.md#tested-setup) and a [one-report check](docs/verification.md#check-one-scheduled-report) for the Telegram bell.
 - Adopt the [MIT License](LICENSE) for the original code and documentation. Personal artwork and third-party projects remain outside its scope.
-- Keep an acknowledged DONE or ERROR picture readable on USB for two seconds before returning to idle. New work, lost connections and bell updates still take effect immediately.
 
-### Hermes Tiny TV 0.1.0-alpha.5 development preview
+## Hermes Tiny TV 0.1.0-alpha.5 development preview
 
 - Move the bell and its count down 5 pixels for displays that sit below eye level. Keep the captioned artwork in place and preserve the red pulse at ten or more reports.
 - Document automatic image fitting and test wide, tall and nearly square custom artwork with captions on and off.
 
-### Hermes Tiny TV 0.1.0-alpha.4 development preview
+## Hermes Tiny TV 0.1.0-alpha.4 development preview
 
 - Follow a remote gateway with [an existing OpenSSH alias](README.md#if-hermes-runs-on-a-server). No extra Python package or server daemon is required.
 - Validate the status on both computers and keep the gateway timestamp. Discard stale frames and reconnect after a dropped connection.
 - Exercise the reader in a local subprocess and include a synthetic 17-frame sequence for an isolated gateway test.
 
-### Hermes Tiny TV 0.1.0-alpha.3 development preview
+## Hermes Tiny TV 0.1.0-alpha.3 development preview
 
 - Keep a single digit beside the picture. Exactly nine stays white. Ten or more shows the same nine pulsing in red.
 - Animate only the digit in the viewer. Use one JPEG quality across the pulse to keep the rest of the image steady. No change to the gateway data format or the firmware.
 - Show the transition in the 18-second demo. Verify all 204 state and badge combinations with `--check`.
 
-### Hermes Tiny TV 0.1.0-alpha.2 development preview
+## Hermes Tiny TV 0.1.0-alpha.2 development preview
 
 - Show a gold bell and a count alongside all 12 states in the viewer and on USB.
 - Enable [scheduled report alerts](README.md#turn-on-the-bell-in-telegram) in the owner's Telegram DM with `/tvbell on`. Clear observed titles with `/tvseen` and turn alerts off with `/tvbell off`.
 - Group repeated or multipart reports by title until acknowledgment. Keep the count across restarts. The adapter relies on the local Hermes 1.1.1 reply index and has no automatic read receipts.
 - Include sample counts in the offline demo and check all 132 JPEG variants. The gateway and viewer dependencies are unchanged.
 
-### Hermes Tiny TV 0.1.0-alpha.1 development preview
+## Hermes Tiny TV 0.1.0-alpha.1 development preview
 
 - Track 12 Telegram activity states using Hermes SDK hooks and an explicit sender list.
 - Publish a small, expiring [status snapshot](docs/architecture.md) for a local viewer.

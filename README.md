@@ -6,14 +6,17 @@ Turn a DIY ESP32 display into a live status screen for Hermes Agent. Follow Tele
 
 **Scheduled reports** can light up a small gold bell beside the current picture. Clear the count from the same Telegram chat while Hermes keeps working. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
 
-**Development preview** · The desktop demo runs offline. A [Windows hardware test](docs/verification.md#tested-setup) confirmed live Telegram activity and the report bell on a 240 × 240 TV with alpha.5. The USB viewer now holds DONE and ERROR for two seconds before returning to STANDBY unless new work starts or the connection drops. A fresh installation on a second computer and board is still pending. There is no catalog listing yet.
+**Development preview · 0.1.0-alpha.6** · The USB viewer now holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
+
+The [hardware test results](docs/verification.md#tested-setup) cover a live Telegram turn and a scheduled report on alpha.5, followed by a separate test of the revised viewer on the same TV. A fresh installation on a second computer and board is still pending. There is no catalog listing yet.
 
 ## Try the 18-second demo
 
-From the repository root, use Python 3.11 or newer with Tk installed.
+Use Python 3.11 or newer with Tk installed. If you downloaded the source ZIP, extract it first. Open a terminal in the folder that contains `plugin.yaml` and `client/`.
 
 ```sh
 python -m pip install -r client/requirements-preview.txt
+python -m client --check
 python -m client --demo
 ```
 
