@@ -2,7 +2,7 @@
 
 **0.1.0-alpha.7** · Give this file to Hermes or another assistant. Use one goal at a time, especially with a small model. The kit contains the software. This file alone is enough to plan.
 
-**Source snapshot.** Stop before gateway installation unless the matching alpha.7 release guide contains both verified pins in “Release data for G2”.
+**Use the copy from `viewer/` throughout installation.** It includes the exact installer pins for the bundled code. The source checkout inside the bundle predates those two pins. Never substitute the older kit.
 
 **Bell commands depend on the installed gateway version.** On alpha.7, reply to a specific report with `/tvseen` or send it by itself while idle to choose one message. `/tvseen_all` clears all tracked notifications. On earlier versions, `/tvseen` clears everything. Do not acknowledge any alerts for the user. The owner should review the pending reports first.
 
@@ -112,7 +112,7 @@ Keep the checkout. Continue at G3 only after a successful installation. **Skip G
 
 ### G2B · GitHub only on request
 
-Use this alternative only with existing access when the owner chose GitHub. Keep credentials out of the command.
+Use this alternative only after the pinned revision is available on GitHub and the owner has chosen that route. Keep credentials out of the command.
 
 ```sh
 ref=$(grep -E '^Commit [0-9a-f]{40}$' INSTALL_FOR_AI.md | cut -d' ' -f2) &&
@@ -200,6 +200,6 @@ Keep the test profile and the user's files in place.
 ## Release data for G2
 
 ```text
-Commit ALPHA7_COMMIT_PENDING
-Bundle ALPHA7_BUNDLE_PENDING
+Commit dec342632891dcb4a5f60270b740a082d11dacd0
+Bundle acfb64dd9a8efbc2ff2ac13cf5513ab993da6263b86d29d2f4a1607e3054ba8d
 ```

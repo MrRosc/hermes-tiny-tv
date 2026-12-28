@@ -24,7 +24,7 @@ Keep `-p tinytest` on every subsequent Hermes command. You can complete the inst
 
 ## 2. Install from one source
 
-**Source snapshot.** Use the matching alpha.7 release guide with verified Git and bundle pins before proceeding. The alpha.6 kit does not include selective acknowledgment.
+Use this guide with the matching alpha.7 kit. The bundle pins the plugin code. The two installation guides in `viewer/` add the verified checksum and commit after the bundle was built. Keep using the guides from `viewer/` after cloning. The alpha.6 kit does not include selective acknowledgment.
 
 ### Option A · Local Git bundle
 
@@ -34,21 +34,21 @@ This route worked offline with the alpha.6 kit. In the test kit, copy the **gate
 sha256sum Hermes-Tiny-TV-0.1.0-alpha.7.bundle
 ```
 
-Continue only if the checksum is `ALPHA7_BUNDLE_PENDING`.
+Continue only if the checksum is `acfb64dd9a8efbc2ff2ac13cf5513ab993da6263b86d29d2f4a1607e3054ba8d`.
 
 ```sh
 git clone --branch main ./Hermes-Tiny-TV-0.1.0-alpha.7.bundle hermes-tiny-tv
-hermes -p tinytest plugins install "file://$PWD/hermes-tiny-tv" --ref ALPHA7_COMMIT_PENDING --no-enable
+hermes -p tinytest plugins install "file://$PWD/hermes-tiny-tv" --ref dec342632891dcb4a5f60270b740a082d11dacd0 --no-enable
 ```
 
 Hermes may warn about the local file URL. Confirm the checkout is the one you just created. Keep that folder in place for the test. Skip option B.
 
 ### Option B · GitHub with repository access
 
-Use this alternative if you already have access to the repository. Keep credentials out of the command.
+Use this alternative only after the pinned revision is available on GitHub and you have repository access. Keep credentials out of the command.
 
 ```sh
-hermes -p tinytest plugins install MrRosc/hermes-tiny-tv --ref ALPHA7_COMMIT_PENDING --no-enable
+hermes -p tinytest plugins install MrRosc/hermes-tiny-tv --ref dec342632891dcb4a5f60270b740a082d11dacd0 --no-enable
 ```
 
 For either route, decline any offer to edit settings interactively and follow step 3. If the security scan blocks installation, stop and review the findings. The extracted viewer ZIP alone cannot serve as a Git source.
