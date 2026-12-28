@@ -1,0 +1,133 @@
+# Hermes Tiny TV · First installation
+
+**Version 0.1.0-alpha.6** · For a new Hermes test profile
+
+The **plugin** runs on the Hermes gateway computer. The **viewer** runs on the computer connected to the display. A desktop window can show the same frames without a TV.
+
+| What you want to try | Where to start |
+| --- | --- |
+| The 18-second demo without Hermes | Open the viewer folder and follow **Try the 18-second demo** in `README.md`. |
+| Install the plugin and check the configuration | Follow steps 1–3 on a Linux test system with Hermes Agent 1.1.1 and Git. |
+| See a real Telegram request | Continue with steps 4–5 using your own test bot. |
+
+On 29 December 2026 the local Git bundle passed installation in two fresh Linux profiles, one using `in_process` and one using `host`. The tests verified the commit, all 38 installed files, activation, sender filtering, recurring status updates, simulated events and plugin cleanup. GitHub authentication, bot setup and a physical display were outside that test.
+
+## 1. Create a test profile
+
+Use a separate test installation or account with no production gateway running. A named profile can still read some default logins. If `tinytest` already exists, choose another name and substitute it throughout this guide.
+
+```sh
+hermes profile create tinytest --no-alias --no-credentials --no-skills
+```
+
+Keep `-p tinytest` on every subsequent Hermes command. You can complete the installation checks without a Telegram token.
+
+## 2. Install from one source
+
+### Option A · Local Git bundle
+
+This route worked without network access in the installation test. In the test kit, copy the **gateway** folder to the Linux test computer. If you received only the bundle, put it in a new folder. Open a shell in the folder containing the bundle. Use a path without spaces or URL punctuation.
+
+```sh
+sha256sum Hermes-Tiny-TV-0.1.0-alpha.6.bundle
+```
+
+Continue only if the checksum is `15a7ee1b6f8077788c5d1466a69c7e3e1d671e3089a18d0ff25874e4b532c952`.
+
+```sh
+git clone --branch main ./Hermes-Tiny-TV-0.1.0-alpha.6.bundle hermes-tiny-tv
+hermes -p tinytest plugins install "file://$PWD/hermes-tiny-tv" --ref 31d00a3754672a1b88d74ef00c3ffd871e2cdc82 --no-enable
+```
+
+Hermes may warn about the local file URL. Confirm the checkout is the one you just created. Keep that folder in place for the test. Skip option B.
+
+### Option B · GitHub with repository access
+
+Use this alternative if you already have access to the repository. Keep credentials out of the command.
+
+```sh
+hermes -p tinytest plugins install MrRosc/hermes-tiny-tv --ref 31d00a3754672a1b88d74ef00c3ffd871e2cdc82 --no-enable
+```
+
+For either route, decline any offer to edit settings interactively and follow step 3. If the security scan blocks installation, stop and review the findings. The extracted viewer ZIP alone cannot serve as a Git source.
+
+## 3. Enable the plugin and authorize one sender
+
+For the default installation, go straight to the enable command. To test the separate plugin host instead, first run `hermes -p tinytest config set plugins.isolation host` in this disposable profile. That setting applies to every plugin in the profile.
+
+```sh
+hermes -p tinytest plugins enable hermes-tiny-tv
+hermes -p tinytest plugins list --user --json
+```
+
+Find a row with name `hermes-tiny-tv`, version `0.1.0-alpha.6` and status `enabled`. With no allowed sender the plugin stays quiet. No status file is expected yet.
+
+Replace `YOUR_NUMERIC_TELEGRAM_ID` with your own numeric Telegram user ID. Keep the brackets and quotes. This replaces the whole list in the test profile. The bot has its own separate access controls.
+
+```sh
+hermes -p tinytest config set plugins.entries.hermes-tiny-tv.settings.allowed_senders '["YOUR_NUMERIC_TELEGRAM_ID"]'
+hermes -p tinytest config get plugins.entries.hermes-tiny-tv.settings.allowed_senders --json
+```
+
+Check that the result contains just your ID in a one-item list. Keep the result private. The literal placeholder leaves output disabled.
+
+**Installation checkpoint** · If the plugin is enabled and the list is correct, the CLI setup is complete. The next steps check your actual gateway and viewer.
+
+## 4. Start a separate Telegram test gateway
+
+Use a dedicated bot token and a configured model. If needed, run `hermes -p tinytest setup` for the model and `hermes -p tinytest gateway setup` for messaging. Follow the [Telegram guide](https://hermesagent.com/docs/user-guide/messaging/telegram) and enter secrets only in setup prompts. Avoid using a bot token that another gateway already handles.
+
+If setup already started this test gateway, leave it running. Otherwise start it in the foreground and keep this terminal open.
+
+```sh
+hermes -p tinytest gateway run
+```
+
+With the default profile layout, look for `~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.json`. For a custom Hermes root or container, use the path visible to the computer or SSH account reading it.
+
+## 5. Check the viewer
+
+Open a terminal in the folder containing `client` and `plugin.yaml` on the display computer. In the test kit this is the **viewer** folder. Use Python 3.11 or newer with Tk. Install the desktop requirements once.
+
+```sh
+python -m pip install -r client/requirements-preview.txt
+python -m client --check
+```
+
+The offline check prints 12 rows. Start one of the following viewers.
+
+**Same Linux computer and account as the gateway**
+
+```sh
+python -m client --status "$HOME/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.json"
+```
+
+**Windows computer with an existing SSH connection**
+
+Replace `my-server` with your trusted, noninteractive SSH alias. The remote account needs Python 3.10 or newer as `python3` and read access to the status file.
+
+```powershell
+python -m client --ssh my-server --status '~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.json'
+```
+
+| What you see | What to check |
+| --- | --- |
+| **Live** in the window title and **STANDBY** on the display | The viewer is receiving a fresh status. In idle mode the writer refreshes about every four seconds. |
+| **Offline** and **STANDBY** | The file is missing, invalid or at least 13 seconds old. Check the gateway, profile path, sender list, read permissions and clocks. |
+| **Live** but no activity on a request | Send a request from the configured account to the correct test bot. Tool captions depend on what Hermes actually does. |
+
+Try a normal request. Look for THINKING and a return to STANDBY. For the optional bell, follow **Check one scheduled report** in `docs/verification.md`. Opening Telegram leaves the count unchanged. Use `/tvseen` after reviewing all pending reports.
+
+For an already configured USB display, close the desktop viewer and follow `docs/hardware.md`. Install `client/requirements.txt` and add `--port COM12` to the live viewer command, replacing COM12 with the actual port.
+
+## Stop the test
+
+Close the viewer. If you started a foreground test gateway, stop that process with Ctrl+C. To disable this plugin for future test runs, use the same test profile.
+
+```sh
+hermes -p tinytest plugins disable hermes-tiny-tv
+```
+
+This leaves the test profile and its files in place. Keep account details, credentials, personal pictures and local paths out of shared reports.
+
+[Hermes profiles](https://hermesagent.com/docs/user-guide/profiles) · [Plugin installation](https://hermesagent.com/docs/user-guide/features/plugins) · [SDK guide](https://hermesagent.com/docs/developer-guide/plugins/sdk-guide)

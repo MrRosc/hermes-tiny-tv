@@ -11,8 +11,18 @@ On 28 December 2026 a Windows computer drove one preflashed ST7789 240 × 240 di
 | Live Telegram turn on alpha.5 | The board acknowledged 12 frames, including THINKING, SEARCHING, CODING, WORKING, DONE and STANDBY. The last two acknowledgments were only 0.2 seconds apart. |
 | One wrapped scheduled report on alpha.5 | The report was already pending when the viewer started. The TV showed a bell with 1 on STANDBY. After `/tvseen`, the bell disappeared and a fresh snapshot confirmed zero. |
 | USB viewer with the two-second hold | Local samples requested STANDBY immediately after each final frame. The viewer waited 2.019 seconds after the DONE acknowledgment and 2.020 seconds after the ERROR acknowledgment before sending STANDBY. The board acknowledged all seven frames. |
+| Stock alpha.6 viewer on the same TV | A fresh Windows environment installed Pillow 12.3.0 and pySerial 3.5. The USB demo exited successfully in 18.4 seconds including startup. The original viewer resumed and received a USB acknowledgment. |
+| Alpha.6 in two fresh Hermes profiles | On 29 December 2026 the local Git bundle installed at the pinned revision in both the default in-process mode and the separate plugin host. Both profiles passed all checks below. |
 
-The timing test used a simulated error. These measurements describe USB traffic. A fresh installation using the public pySerial client, a second TV and a clean firmware build still need independent checks.
+The timing test used a simulated error. The stock USB demo used sample counts. The live Telegram and scheduled report rows describe the earlier alpha.5 pilot.
+
+### Fresh profile results
+
+The CLI installed commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82` from a local Git URL inside a networkless container. Both installations matched all 38 files in the source ZIP. The test verified the installation pin, enabled state and readback of a single allowed sender. The [installation guide](install.md) describes those commands.
+
+The gateway plugin manager registered both bell commands. With an empty sender list, a simulated request produced no status file. With a configured sender, two standby updates had increasing timestamps. An unauthorized sender left the display idle. An authorized test turn passed through THINKING, SEARCHING, THINKING, DONE and STANDBY. Unloading removed both commands and stopped the writer.
+
+The lab used synthetic events. It did not contact Telegram, GitHub or a USB device. The next independent checks cover another computer, a second display, a live Telegram turn on alpha.6 and a clean firmware build.
 
 ## Check one scheduled report
 

@@ -8,7 +8,7 @@ Turn a DIY ESP32 display into a live status screen for Hermes Agent. Follow Tele
 
 **Development preview · 0.1.0-alpha.6** · The USB viewer now holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
 
-The [hardware test results](docs/verification.md#tested-setup) cover a live Telegram turn and a scheduled report on alpha.5, followed by a separate test of the revised viewer on the same TV. A fresh installation on a second computer and board is still pending. There is no catalog listing yet.
+**[Install in a fresh Hermes profile](docs/install.md)** or start with the desktop demo below. The alpha.6 Git bundle passed both plugin isolation modes in disposable profiles. See [what we tested](docs/verification.md#tested-setup) for the separate USB and Telegram checks. Independent testing on a second computer and display is still pending.
 
 ## Try the 18-second demo
 
@@ -39,7 +39,7 @@ Thanks to **GrenkaGenka** for both projects behind the display setup.
 
 ## Use live activity in a development profile
 
-Run the viewer on the gateway computer or use [an existing SSH connection](#if-hermes-runs-on-a-server) from the display computer. Start the viewer manually for this preview.
+Start with the [installation guide](docs/install.md) to install, enable and configure the plugin. For an existing test profile, the equivalent YAML settings appear below. Use either the guide's CLI commands or the YAML configuration. Start the viewer manually on the gateway computer or use [an existing SSH connection](#if-hermes-runs-on-a-server).
 
 Use a disposable Telegram gateway profile with the Python SDK from [Hermes Agent v1.1.1](https://github.com/NousResearch/hermes-agent/tree/v1.1.1/hermes_sdk). The [plugin entry point](__init__.py) and [manifest](plugin.yaml) are in the repository root. Follow the [verification checklist](docs/verification.md) when testing plugin loading.
 
