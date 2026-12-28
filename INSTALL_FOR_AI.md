@@ -6,14 +6,17 @@
 
 > Read INSTALL_FOR_AI.md. Help me try Hermes Tiny TV. Ask which result I want if it is unclear. Give me one step at a time in my language. Name the computer and the expected result. Wait for evidence before continuing. Leave the gateway serving this chat running.
 
+**Verify the source before running any code, including the demo.** Get the kit from a known maintainer or a verified project source. If someone forwarded it, confirm the archive checksum through a separate trusted channel. The `Bundle` hash covers only the `.bundle` file. It does not cover the ZIP, viewer or this guide. The `Commit` ID selects the source revision. Neither establishes who supplied the kit. If origin is uncertain, stop at planning.
+
 ## Pick one goal
 
 | I want to… | Follow | Finish when |
 | --- | --- | --- |
 | See the Windows demo | D only | The 18-second tour finishes |
+| Check a preflashed TV without a server | USB only | The 12 captions appear on the panel |
 | Install the plugin in a fresh Linux test profile | G1–G3 | The plugin is enabled and one sender is configured |
 | See a real request on Windows | G1–G3, then L1–L2 | A request to the test bot changes the live display |
-| Change the Hermes that is answering me | Read the section below and stop | The user has a plan for the active profile |
+| Connect the Hermes that is answering me | Existing bot · plan the connection | The user has a plan for the active profile |
 
 ## Resume from the last confirmed result
 
@@ -33,15 +36,26 @@ If you are answering over Telegram, keep this conversation available. Identify t
 
 ### Existing bot · plan the connection
 
-**Yes, this same bot can drive a Windows display from a Linux server.** The plugin runs in the bot's own profile. It writes a status file. Windows reads that file over SSH and controls the USB screen locally. A separate test bot only shows its own events.
+**This same bot can drive a Windows display.** Its Linux plugin writes `status.json`. Windows reads it over SSH and drives the screen over USB. No USB forwarding is needed. A test bot shows only its own activity.
 
-For a request about this conversation, give that explanation and the following plan. Stop before changes.
+**Plan only.** If asked to plan, use the supplied facts and list unknowns. Do not inspect a host or run commands. Keep G1–G3 and L1 for a separate test installation. Never start a second gateway with the same bot token. Keep its gateway running and its token private.
 
-1. Confirm the active profile, its host and whether the plugin already writes a fresh snapshot. Ask for a yes or no if you cannot inspect them. Keep paths private.
-2. If a working plugin is present, plan to connect the viewer to its existing snapshot. The example path for `tinytest` is wrong for the active bot.
-3. If a change is needed, plan it from an independent admin session with a backup and a way to restore the previous configuration. Keep the gateway carrying this chat running. Never reuse its bot token in a second gateway.
+1. **Check what already works.** Distinguish earlier test results from current evidence. With read access authorized, identify the serving profile, gateway version, plugin version and sender configuration. Look for two valid snapshots with increasing `updated_ms` about four seconds apart while idle. A single file can survive shutdown. If the writer works, keep it. A missing snapshot can mean the sender list is empty. A different kit version alone is no reason to reinstall.
+2. **Check the connection.** Confirm a trusted viewer source, a readable path on the SSH host and the board details below. On Windows, adapt L2 to the actual profile or export path. Never use the sample `tinytest` path for this bot. Confirm **Live** and an activity change during a request to this chat. If expected transitions are missing, check the sender filter and profile path first. Then verify the same change on the TV.
+3. **If an installation or repair is needed**, give the operator this recovery plan and stop. Leave changes to a separately authorized admin session that works without Telegram.
 
-The fresh test steps below cover another account. Do not run them on the serving account. For a preview on Windows, use D.
+### Before a change · operator checklist
+
+- Record the exact service, profile, process identity, installed revision and enabled state. Secure a restorable copy of the relevant configuration, plugin files, metadata and data. Check that the bot answers and no tasks are running.
+- Check the installed version's help and [gateway documentation](https://hermesagent.com/docs/developer-guide/gateway-internals) for profile-specific activation. A socket or an enabled entry alone proves nothing about live loading. A plugin reload can affect other plugins. Never trigger one as a probe. If support is unclear or a restart is needed, agree on a maintenance window first.
+- After an approved reload, verify the same gateway process and profile, the expected plugin activation, two advancing snapshots and a real request. A timeout leaves the outcome unknown. Inspect first. Never retry or roll back while the operation may still be running.
+- **Rollback after a confirmed failure.** Check for intervening edits and stop on conflict. From the independent terminal, undo only this change. Restore the previous version and settings, or disable and set aside only the newly added plugin if none existed. Preserve later data. Use the previously agreed activation method. Verify that the bot responds and its previous behavior returns. If you added the first writer, confirm updates have stopped.
+
+### What Windows can see
+
+The snapshot contains `v`, `state`, `updated_ms` and optionally `pending`. The count covers distinct report titles awaiting acknowledgment. A value of 10 means ten or more. The timestamp records a write, including routine heartbeats. The file reveals activity and timing. It contains no message text, titles, tool arguments, results or chat IDs. Keep `bell.json` and the reply index private.
+
+A normal SSH login can do more than the viewer needs. For status-only access, have an administrator publish just the fresh snapshot to a separate read-only location, preserving its timestamp. Give a dedicated account access to that export only. Restrict its key to a fixed server-side reader. Test that updates arrive and the key cannot open a shell or read other files. The kit does not configure SSH. With a restricted key the server selects the file. See the optional design in `viewer/docs/architecture.md`.
 
 **For every step** · Give the step ID, machine, next action and expected result. If the target is unclear, ask which account and machine to use. Use tools only on an authorized target. Otherwise guide the user. Show only the current step. Wait for the actual result before giving the next command. If a prerequisite is missing or a command fails, stop there. Ask for a short redacted error. If a G2 check exits silently, stop and verify the folder, filenames and LF line endings. Never ask for tokens, keys, passwords or a full configuration in chat. Report what was actually observed.
 
@@ -153,7 +167,21 @@ python -m client --ssh my-server --status '~/.hermes/profiles/tinytest/plugin-da
 
 If SSH is missing, stop at L2 and explain what access the Windows PC needs. Never expose the entire profile to fix a read error.
 
-For an identified, preflashed 240 × 240 ESPD v2 TV, see `viewer/docs/hardware.md` in the kit. Close the desktop viewer before switching. Leave firmware and the optional bell unchanged during setup.
+## USB · check the TV before changing a server
+
+A working TV can keep its firmware. For an unknown board, confirm the firmware and USB port before connecting. ESP32 and screen size alone cannot establish compatibility. The receiver must speak ESPD v2, advertise 240 × 240 JPEG support and accept the actual frame sizes. The tested ST7789 setup ran espdisp 0.8 with a 24,576-byte limit. Other boards may differ.
+
+Use a data cable and close other serial clients. USB HELLO can turn off Wi-Fi on the reference firmware. If that would interrupt service or the port is uncertain, stop. Never scan ports or flash a board during this check.
+
+Use the extracted kit and Python setup from D. From `viewer` in Windows PowerShell, replace `COM12` with the confirmed port.
+
+```powershell
+python -m pip install -r client/requirements.txt
+python -m client --check
+python -m client --demo --port COM12
+```
+
+`--check` renders offline. The USB demo negotiates capabilities and checks frame acknowledgments. Confirm the 12 captions on the panel. For live use, close the desktop window and add `--port COM12` with the actual port to the working viewer command. Confirm a real request on the physical screen. See `viewer/docs/hardware.md` for board details.
 
 ## Stop the test
 

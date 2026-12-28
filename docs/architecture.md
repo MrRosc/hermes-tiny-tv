@@ -57,3 +57,25 @@ The [viewer transport](../client/remote.py) starts the system OpenSSH client onl
 The reader samples the file every 200 ms and sends changes and a four-second heartbeat. It accepts only a regular status file with the expected fields. Unknown fields, duplicate keys, invalid counters and expired snapshots produce an offline marker. The receiver validates each line again against its own clock. The original timestamp survives the transfer. If a connection fails, the viewer clears its in-memory snapshot and retries with delays from one to 30 seconds. It never queues stale frames. A silent stream times out after 13 seconds.
 
 For Docker, select a path readable by the SSH account on the host. An internal container path may be invisible outside the container. Keep a separate read-only status export when the profile is private. The viewer needs no Docker permissions. Git carries source and documentation only.
+
+### Optional status-only SSH key
+
+The default viewer sends Python over standard input. A client choosing to read one file does not limit the rights of its SSH account. If you already have a working connection, leave it in place while reviewing the policy. The following design is for administrators who want to limit a **dedicated viewer key**. The kit makes no account or SSH changes.
+
+1. Have a trusted process on the host publish only the validated snapshot to a separate directory such as `/srv/tiny-tv/plugin-data/hermes-tiny-tv/`. Preserve the original `updated_ms`. Replace the export atomically on each update. Reopen the source by path. The plugin replaces its file, so a single-file bind mount or a permission grant on the current file can go stale.
+2. Use a dedicated unprivileged account with read-only access to the export. Keep the Hermes profile, reply index, bell data, credentials, Docker and sudo out of reach. The reader, wrapper, authorization file and their parent directories must be controlled by the administrator.
+3. Use [OpenSSH key restrictions](https://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT) with `restrict` and a forced `command` that runs only the fixed server reader. The account must have no unrestricted login route. Forcing `python3 -` would let the client supply a program. Ignore both stdin and `SSH_ORIGINAL_COMMAND` and use an administrator-chosen path instead.
+
+For example, the administrator can place a reviewed copy of [reader.py](../hermes_tiny_tv/reader.py) at `/opt/tiny-tv/reader.py`. A fixed wrapper at `/opt/tiny-tv/serve.py` can use it as follows.
+
+```python
+from pathlib import Path
+from runpy import run_path
+
+reader = run_path("/opt/tiny-tv/reader.py")
+reader["serve"](Path("/srv/tiny-tv/plugin-data/hermes-tiny-tv/status.json"))
+```
+
+The forced command for this example is `/usr/bin/python3 -I -B -S /opt/tiny-tv/serve.py`. Verify the local interpreter path first. This mode ignores the path in the client's request. Use one key and one export per bot. The standard unforced connection still uses the path in `--status`.
+
+Before relying on the restriction, verify that the dedicated key can receive valid changes, has no shell or forwarding access and cannot select another file. Pause only the test export. The viewer should become Offline once the original timestamp is 13 seconds old and resume on a fresh update. The local reader test covers the output format. Verify SSH enforcement on the actual host before use.
