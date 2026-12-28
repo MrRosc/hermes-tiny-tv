@@ -1,0 +1,125 @@
+# Hermes Tiny TV
+
+**Big intelligence. Tiny TV.**
+
+Turn a DIY ESP32 display into a live status screen for Hermes Agent. Follow Telegram tasks on a 240 × 240 mini TV. When Hermes starts a web search, the display shows **SEARCHING**. When it delegates a task, the display shows **WAITING**. Choose your own pictures and captions for all [12 states](docs/themes.md).
+
+**Scheduled reports** can light up a small gold bell beside the current picture. Clear the count from the same Telegram chat while Hermes keeps working. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
+
+**Development preview** · The desktop demo runs offline. A [Windows hardware test](docs/verification.md#tested-setup) confirmed live Telegram activity and the report bell on a 240 × 240 TV with alpha.5. The USB viewer now holds DONE and ERROR for two seconds before returning to STANDBY unless new work starts or the connection drops. A fresh installation on a second computer and board is still pending. There is no catalog listing yet.
+
+## Try the 18-second demo
+
+From the repository root, use Python 3.11 or newer with Tk installed.
+
+```sh
+python -m pip install -r client/requirements-preview.txt
+python -m client --demo
+```
+
+A window cycles through 12 color-coded captions for 1.5 seconds each. Watch the sample count pass nine. The digit turns red and pulses, then clears during STANDBY. Press Escape to close early. On Windows you can double-click [Preview.cmd](Preview.cmd) after installing dependencies. The demo works without Hermes, a browser, a server or a USB device.
+
+To add a character, create `private/theme` and put a single `default.png` inside. Add `searching.png` for searches or `waiting.png` for delegated work. The Windows launcher picks up this folder automatically.
+
+```sh
+python -m client --check --theme private/theme
+python -m client --grid --theme private/theme
+python -m client --demo --theme private/theme
+```
+
+## Hardware and credits
+
+Thanks to **GrenkaGenka** for both projects behind the display setup.
+
+- [GrenkaGenka/esp32_lcd](https://github.com/GrenkaGenka/esp32_lcd) provides the display firmware. For the ESP32-C3 SuperMini and ST7789 240 × 240 panel, use the [c3-st7789-240 branch](https://github.com/GrenkaGenka/esp32_lcd/tree/c3-st7789-240). The [reviewed revision](https://github.com/GrenkaGenka/esp32_lcd/tree/e9c993c52cf7d5616363a7446ab5b856a209a1a9) has conflicting MOSI pin references. Check the [hardware guide](docs/hardware.md) before wiring or flashing.
+- [GrenkaGenka/espdisp-web](https://github.com/GrenkaGenka/espdisp-web) provides the companion browser interface and the [ESPD v2 protocol reference](https://github.com/GrenkaGenka/espdisp-web/blob/main/docs/protocol.md). Hermes Tiny TV sends frames directly over USB. Close any browser connection to the same port first.
+
+## Use live activity in a development profile
+
+Run the viewer on the gateway computer or use [an existing SSH connection](#if-hermes-runs-on-a-server) from the display computer. Start the viewer manually for this preview.
+
+Use a disposable Telegram gateway profile with the Python SDK from [Hermes Agent v1.1.1](https://github.com/NousResearch/hermes-agent/tree/v1.1.1/hermes_sdk). The [plugin entry point](__init__.py) and [manifest](plugin.yaml) are in the repository root. Follow the [verification checklist](docs/verification.md) when testing plugin loading.
+
+Merge the following settings into the test profile configuration. Replace the placeholder with your numeric Telegram user ID in quotes. Keep the actual settings out of Git. Reload the test profile after changing the list. Output stays disabled until the list contains a valid sender.
+
+```yaml
+plugins:
+  entries:
+    hermes-tiny-tv:
+      settings:
+        allowed_senders:
+          - "YOUR_NUMERIC_TELEGRAM_ID"
+```
+
+When active, the plugin writes `status.json` to its SDK data directory, normally `<profile>/plugin-data/hermes-tiny-tv/`. Substitute the actual path in the command below. Add `--theme private/theme` if you created a theme.
+
+```sh
+python -m client --status /path/to/status.json
+```
+
+The window title shows **Live** for a fresh snapshot and **Offline** when the file is missing, invalid or stale. Add `--demo` to start with a caption tour. With `--status`, a real bell or any activity other than standby ends the tour, and the viewer never inserts sample counts.
+
+For a physical TV, follow the [USB setup and reconnect checks](docs/hardware.md). The viewer retries the selected serial port in live mode. It never scans for devices or flashes firmware.
+
+### If Hermes runs on a server
+
+Use an existing, trusted OpenSSH alias with noninteractive access to the server and read access to the plugin's status file. The server needs Python 3.10+ as `python3`. The viewer uses the system SSH client. Replace `my-server` with your own alias or `user@host`.
+
+```sh
+python -m client --ssh my-server
+```
+
+This opens the desktop viewer. Add `--port COM12` for a TV on that serial port. The default remote path is `~/.hermes/plugin-data/hermes-tiny-tv/status.json`. For a named profile or a Docker bind mount, specify the file as it appears **on the SSH host**.
+
+```sh
+python -m client --ssh my-server --status /srv/hermes/plugin-data/hermes-tiny-tv/status.json
+```
+
+Keep the two clocks in sync. If the viewer stays offline, check host trust, SSH authentication and the file's location and permissions. Do not grant access to the entire profile just to read the display status. See [connection behavior](docs/architecture.md#optional-ssh-connection).
+
+## Turn on the bell in Telegram
+
+Configure one Telegram ID in `allowed_senders` and use that account's private chat with the bot. The bell starts off. Read the [data access notes](docs/architecture.md#scheduled-reports) before enabling it.
+
+| Send | What happens |
+| --- | --- |
+| `/tvbell on` | Start watching new scheduled reports. Ignore reports already in the index. |
+| `/tvbell` | Check the count and whether the local index is available. |
+| `/tvseen` | Clear all reports the plugin has observed so far. The current activity stays on screen. |
+| `/tvbell off` | Stop watching and remove the plugin's bell data. Activity still works. |
+
+The number counts **distinct report titles awaiting acknowledgment**. Two chunks of a morning briefing count once. A second briefing with the same title counts again after you clear the bell. Opening a chat does not clear the count. The [Telegram Bot API](https://core.telegram.org/bots/api#update) provides no read receipt for this private chat.
+
+| Display | Pending titles |
+| --- | --- |
+| No bell on a live screen | None, or alerts are off |
+| Gold bell with a steady white digit | 1 to 9 |
+| Gold bell with a pulsing red 9 | 10 or more |
+
+The digit stays in the same place. The red 9 fades and brightens once every 2.4 seconds. It stays visible throughout. The text reply to `/tvbell` uses `9+` for the same range.
+
+Use Hermes' standard wrapped cron reports. A scheduled run alone does not light the bell. Silent runs, custom unwrapped messages and deliveries without a local marker are invisible to the plugin.
+
+To try it, follow the [one-report check](docs/verification.md#check-one-scheduled-report). You can leave the TV on STANDBY while you wait.
+
+## Stop the viewer or remove the plugin
+
+Close the preview window or press Ctrl+C in the USB viewer's terminal to release the port. This leaves the gateway running. To stop alerts and remove the saved bell state, send `/tvbell off` in the same Telegram DM while the plugin is still active.
+
+For a [CLI-managed installation](https://hermesagent.com/docs/user-guide/cli), select the profile you used for setup. Run `hermes plugins disable hermes-tiny-tv` to disable the plugin or `hermes plugins remove hermes-tiny-tv` to uninstall it. Follow the CLI's reload instructions. Keep a copy of your own theme outside the installation directory before uninstalling. The viewer never changes the TV firmware.
+
+## Background activity and privacy
+
+The plugin uses sender, session and tool information to choose one state. The snapshot contains the format version, state name, timestamp and an optional capped count. Messages, tool arguments, results and chat IDs stay out of it. Restrict read access to people who may see activity, timing and the report count.
+
+With the bell on, the plugin parses the shared local Hermes reply index, which can contain excerpts and attachment paths from other chats in this profile. It filters for the owner's Telegram cron markers. Only hashed identifiers and report title hashes are saved in the private bell file. Keep this file private and away from the viewer.
+
+Each enabled gateway activation with a valid sender list runs one background thread. It updates the file on changes and every four seconds until cleanup. The gateway plugin makes no network requests. The separate viewer reads the selected snapshot and theme files and can open the specified serial port. Only `--ssh` launches OpenSSH and sends a read-only Python program to the selected server over its standard input. The viewer stores no credentials and collects no telemetry.
+
+See [architecture](docs/architecture.md) for overlapping calls and timeouts, [themes](docs/themes.md) for captions and artwork, and the [changelog](CHANGELOG.md) for release status.
+
+## License
+
+The [MIT License](LICENSE) covers the original Hermes Tiny TV code and documentation. Copyright (c) 2026 MrRosc.
+
+The license excludes personal theme artwork and third-party projects, including [GrenkaGenka's display firmware](https://github.com/GrenkaGenka/esp32_lcd) and [browser controller](https://github.com/GrenkaGenka/espdisp-web). Check the terms for those projects and any images you plan to share.
