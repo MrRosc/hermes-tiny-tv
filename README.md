@@ -24,7 +24,7 @@ Both GIFs show a custom theme. The default viewer displays colored captions on b
 
 In **0.1.0-alpha.6**, the USB viewer holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
 
-The alpha.6 Git bundle passed both plugin isolation modes in disposable profiles. See [what we tested](docs/verification.md#tested-setup) for the separate USB and Telegram checks. Independent testing on a second computer and display is still pending.
+In a [live Telegram test](docs/verification.md#tested-setup), the alpha.6 viewer held DONE for 2.017 seconds on a physical TV. A new scheduled report lit the bell on STANDBY. The gateway ran alpha.5 with the same six Python files as alpha.6. The alpha.6 bundle also passed both plugin isolation modes in disposable profiles. Independent testing on a second computer and display is still pending.
 
 ## Ask Hermes for help
 
@@ -120,6 +120,8 @@ Configure one Telegram ID in `allowed_senders` and use that account's private ch
 | `/tvbell` | Check the count and whether the local index is available. |
 | `/tvseen` | Clear all reports the plugin has observed so far. The current activity stays on screen. |
 | `/tvbell off` | Stop watching and remove the plugin's bell data. Activity still works. |
+
+**Skip the typing.** Pin the bot's reply to `/tvbell on` in your private chat. After reviewing all pending reports, tap the highlighted `/tvseen` in that message. [Telegram sends the command immediately](https://core.telegram.org/bots/features#commands), clearing the whole count. If your app shows plain text, send `/tvseen` yourself.
 
 The number counts **distinct report titles awaiting acknowledgment**. Two chunks of a morning briefing count once. A second briefing with the same title counts again after you clear the bell. Opening a chat does not clear the count. The [Telegram Bot API](https://core.telegram.org/bots/api#update) provides no read receipt for this private chat.
 

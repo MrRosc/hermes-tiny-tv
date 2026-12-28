@@ -4,7 +4,7 @@ Run commands from the repository root. The automated suite uses synthetic events
 
 ## Tested setup
 
-On 28 December 2026 a Windows computer drove one preflashed ST7789 240 × 240 display over USB. The device reported espdisp 0.8 and a 24,576-byte JPEG limit. A local test harness used a native Windows serial adapter and read the gateway snapshot over SSH. The private theme, connection details and test harness are outside this repository.
+On 28 and 29 December 2026 a Windows computer drove one preflashed ST7789 240 × 240 display over USB. The device reported espdisp 0.8 and a 24,576-byte JPEG limit. A local test harness used a native Windows serial adapter and read the gateway snapshot over SSH. The private theme, connection details and test harness are outside this repository.
 
 | Test | Observed result |
 | --- | --- |
@@ -12,10 +12,12 @@ On 28 December 2026 a Windows computer drove one preflashed ST7789 240 × 240 di
 | One wrapped scheduled report on alpha.5 | The report was already pending when the viewer started. The TV showed a bell with 1 on STANDBY. After `/tvseen`, the bell disappeared and a fresh snapshot confirmed zero. |
 | USB viewer with the two-second hold | Local samples requested STANDBY immediately after each final frame. The viewer waited 2.019 seconds after the DONE acknowledgment and 2.020 seconds after the ERROR acknowledgment before sending STANDBY. The board acknowledged all seven frames. |
 | Stock alpha.6 viewer on the same TV | A fresh Windows environment installed Pillow 12.3.0 and pySerial 3.5. The USB demo exited successfully in 18.4 seconds including startup. The original viewer resumed and received a USB acknowledgment. |
+| Live alpha.6 viewer with the alpha.5 gateway | The TV acknowledged 20 frames, including THINKING, REVIEWING, WORKING, SEARCHING, DONE and STANDBY. The viewer sent STANDBY 2.017 seconds after the first DONE acknowledgment. |
+| New report during the same live run | The bell count started at zero, reached one on STANDBY and returned to zero after `/tvseen`. A fresh heartbeat confirmed zero. The owner saw the bell appear and disappear. The board replied to PING, and the original viewer resumed with a live SSH connection and a new USB acknowledgment. |
 | Alpha.6 in two fresh Hermes profiles | On 29 December 2026 the local Git bundle installed at the pinned revision in both the default in-process mode and the separate plugin host. Both passed the fresh profile checks. |
 | Offline guide on Linux | In a separate in-process run, the six commands in G1, G2A and G3 created a fresh profile, installed the pinned source with activation deferred, then enabled it and set one test sender. |
 
-The timing test used a simulated error. The stock USB demo used sample counts. The live Telegram and scheduled report rows describe the earlier alpha.5 pilot.
+The timing test used a simulated error. The stock USB demo used sample counts. The 29 December live run used real Telegram activity and the alpha.6 viewer from commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82`. All six gateway Python files matched the installed alpha.5 package byte for byte. The gateway kept its alpha.5 manifest throughout the test.
 
 ### Fresh profile results
 
@@ -23,7 +25,7 @@ The CLI installed commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82` from a local
 
 The gateway plugin manager registered both bell commands. With an empty sender list, a simulated request produced no status file. With a configured sender, two standby updates had increasing timestamps. An unauthorized sender left the display idle. An authorized test turn passed through THINKING, SEARCHING, THINKING, DONE and STANDBY. Unloading removed both commands and stopped the writer.
 
-The lab used synthetic events. It did not contact Telegram, GitHub or a USB device. The next independent checks cover another computer, a second display, a live Telegram turn on alpha.6 and a clean firmware build.
+The lab used synthetic events. It did not contact Telegram, GitHub or a USB device. A live run with both components installed as alpha.6, a second computer and display, and a clean firmware build remain unverified.
 
 ### Offline guide rehearsal
 
