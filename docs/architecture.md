@@ -72,7 +72,7 @@ The default viewer sends Python over standard input. A client choosing to read o
 
 1. Have a trusted process on the host publish only the validated snapshot to a separate directory such as `/srv/tiny-tv/plugin-data/hermes-tiny-tv/`. Preserve the original `updated_ms`. Replace the export atomically on each update. Reopen the source by path. The plugin replaces its file, so a single-file bind mount or a permission grant on the current file can go stale.
 2. Use a dedicated unprivileged account with read-only access to the export. Keep the Hermes profile, reply index, bell data, credentials, Docker and sudo out of reach. The reader, wrapper, authorization file and their parent directories must be controlled by the administrator.
-3. Use [OpenSSH key restrictions](https://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT) with `restrict` and a forced `command` that runs only the fixed server reader. The account must have no unrestricted login route. Forcing `python3 -` would let the client supply a program. Ignore both stdin and `SSH_ORIGINAL_COMMAND` and use an administrator-chosen path instead.
+3. Use [OpenSSH key restrictions](https://man.openbsd.org/sshd.8) with `restrict` and a forced `command` that runs only the fixed server reader. The account must have no unrestricted login route. Forcing `python3 -` would let the client supply a program. Ignore both stdin and `SSH_ORIGINAL_COMMAND` and use an administrator-chosen path instead.
 
 For example, the administrator can place a reviewed copy of [reader.py](../hermes_tiny_tv/reader.py) at `/opt/tiny-tv/reader.py`. A fixed wrapper at `/opt/tiny-tv/serve.py` can use it as follows.
 
