@@ -128,6 +128,7 @@ class Output:
         self.bell = (Bell(directory, home, next(iter(owners)))
                      if len(owners) == 1 and home is not None else None)
         self._wake = threading.Condition()
+        self.picker = threading.Lock()
         self._closed = False
         self._dirty = True
         self._thread = threading.Thread(target=self._write, daemon=True, name="hermes-tiny-tv")
@@ -139,10 +140,14 @@ class Output:
                 self._dirty = True
                 self._wake.notify()
 
-    def bell_command(self, action):
+    def idle_for_picker(self):
+        with self._wake:
+            return not self._closed and not self.activity.active
+
+    def bell_command(self, action, target=None):
         if self.bell is None:
             return "The TV bell needs exactly one Telegram owner."
-        result = self.bell.command(action)
+        result = self.bell.command(action, target)
         with self._wake:
             self._dirty = True
             self._wake.notify()

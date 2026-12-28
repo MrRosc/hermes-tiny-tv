@@ -76,14 +76,14 @@ def run(home: Path, send, record_cron_delivery):
                            for n in (3, 4)) or "telegram:88:2" not in rows:
                     raise RuntimeError("Missing synthetic delivery markers")
                 session.origin = SessionOrigin("telegram", "88", chat_type="dm", user_id="88")
-                host.run_command("/tvseen")
+                host.run_command("/tvseen_all")
                 session.origin = owner
                 for n in range(5, 13):
                     report(n, f"Digest {n}")
                 emit()
                 report(13, "Overflow")
                 emit()
-                host.run_command("/tvseen")
+                host.run_command("/tvseen_all")
                 emit()
             host.fire_hook(tool.finished, dict(**call, result="Example"))
         host.fire_hook(turn.end, dict(**ids, failed=True))

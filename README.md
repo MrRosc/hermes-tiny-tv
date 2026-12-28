@@ -6,7 +6,7 @@ Send a request to **Hermes Agent** in Telegram and watch a DIY 240 × 240 ESP32 
 
 [See it in action](#see-it-in-action) · [Try the desktop demo](#try-the-18-second-demo) · [Install in a fresh Hermes profile](docs/install.md) · [Ask Hermes for help](#ask-hermes-for-help)
 
-**Scheduled reports** can light up a small gold bell beside the picture. Send [`/tvseen`](#turn-on-the-bell-in-telegram) in the same chat to clear the count while Hermes keeps working. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
+**Scheduled reports** can light up a small gold bell beside the picture. Choose [one report or all notifications](#turn-on-the-bell-in-telegram) in the same chat. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
 
 ## See it in action
 
@@ -22,7 +22,9 @@ Both GIFs show a custom theme. The default viewer displays colored captions on b
 
 ## Development preview
 
-In **0.1.0-alpha.6**, the USB viewer holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
+**0.1.0-alpha.7** adds a report picker and a separate command to clear all tracked notifications. The new commands still need a live Telegram test. **On alpha.6 and earlier, `/tvseen` clears every tracked title.** Check your gateway version before trying the new commands.
+
+The USB viewer holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
 
 In a [live Telegram test](docs/verification.md#tested-setup), the alpha.6 viewer held DONE for 2.017 seconds on a physical TV. A new scheduled report lit the bell on STANDBY. The gateway ran alpha.5 with the same six Python files as alpha.6. The alpha.6 bundle also passed both plugin isolation modes in disposable profiles. Independent testing on a second computer and display is still pending.
 
@@ -35,7 +37,7 @@ Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) and name
 | What you have | Where to start |
 | --- | --- |
 | A repository checkout or an extracted source ZIP | Run the demo from the folder containing `plugin.yaml` and `client/`. This folder corresponds to `viewer/` in the test kit. |
-| The separate alpha.6 Test Kit | Open `START-HERE.md`. For an offline plugin install, place `viewer/INSTALL_FOR_AI.md` and the `.bundle` from `gateway/` together on Linux. Follow G1, G2A and G3. |
+| A matching offline Test Kit | Open `START-HERE.md`. For an offline plugin install, place `viewer/INSTALL_FOR_AI.md` and the `.bundle` from `gateway/` together on Linux. Follow G1, G2A and G3. |
 | A Linux test machine with access to the GitHub repository | Use G2B instead of G2A only if you choose a GitHub install. This route still needs a live download check. |
 
 The repository ZIP has no Git bundle. See the [offline installation results](docs/verification.md#offline-guide-rehearsal) for the exact kit and revision tested.
@@ -118,14 +120,15 @@ Configure one Telegram ID in `allowed_senders` and use that account's private ch
 | --- | --- |
 | `/tvbell on` | Start watching new scheduled reports. Ignore reports already in the index. |
 | `/tvbell` | Check the count and whether the local index is available. |
-| `/tvseen` | Clear all reports the plugin has observed so far. The current activity stays on screen. |
+| `/tvseen` | Reply to one report to acknowledge that message. Send the command on its own while idle to open a picker. |
+| `/tvseen_all` | Clear every notification the plugin has already tracked, including ones you missed. |
 | `/tvbell off` | Stop watching and remove the plugin's bell data. Activity still works. |
 
-**Skip the typing.** After reviewing **all** pending reports, tap **Menu → /tvseen** in the bot's private chat. [Telegram sends the command immediately](https://core.telegram.org/bots/features#commands). This clears the entire count, including any reports you missed.
+**Skip the typing.** In the bot’s private chat, tap **Menu → /tvseen**. Pick a message or cancel. When the bot is busy or the picker is unavailable, use Telegram’s **Reply** on the report and send `/tvseen`. If Hermes cannot identify your reply, nothing is cleared automatically.
 
 If the command is missing, tap the highlighted `/tvseen` in the bot's reply to `/tvbell on`. Pin that reply for next time, or [add the command to the Telegram menu](docs/install.md#telegram-command-menu). You can always type `/tvseen`.
 
-The number counts **distinct report titles awaiting acknowledgment**. Two chunks of a morning briefing count once. A second briefing with the same title counts again after you clear the bell. Opening a chat does not clear the count. The [Telegram Bot API](https://core.telegram.org/bots/api#update) provides no read receipt for this private chat.
+The screen counts **distinct pending titles**. Two messages called “Morning briefing” share one slot. Each message has its own entry in the picker, newest first. A reply acknowledges only that message, so the bell stays lit if another part or a later briefing is pending. Use `/tvseen_all` only after reviewing everything. Opening a chat does not clear the count. The [Telegram Bot API](https://core.telegram.org/bots/api#update) provides no read receipt for this private chat.
 
 | Display | Pending titles |
 | --- | --- |
@@ -149,7 +152,7 @@ For a [CLI-managed installation](https://hermesagent.com/docs/user-guide/cli), s
 
 The plugin uses sender, session and tool information to choose one state. The snapshot contains the format version, state name, timestamp and an optional capped count. Messages, tool arguments, results and chat IDs stay out of it. Restrict read access to people who may see activity, timing and the report count.
 
-With the bell on, the plugin parses the shared local Hermes reply index, which can contain excerpts and attachment paths from other chats in this profile. It filters for the owner's Telegram cron markers. Only hashed identifiers and report title hashes are saved in the private bell file. Keep this file private and away from the viewer.
+The gateway sends incoming events to a reply hook before authorization. The hook recognizes `/tvseen` replies in the configured private chat. Only the authorized command can change the count. Hermes displays the selected chat’s pending titles and message numbers in the picker. With the bell on, the plugin parses the shared local Hermes reply index, which can contain excerpts and attachment paths from other chats in this profile. It filters for the owner's Telegram cron markers. Only hashed identifiers and report title hashes are saved in the private bell file. Keep this file private and away from the viewer.
 
 Each enabled gateway activation with a valid sender list runs one background thread. It updates the file on changes and every four seconds until cleanup. The gateway plugin makes no network requests. The separate viewer reads the selected snapshot and theme files and can open the specified serial port. Only `--ssh` launches OpenSSH and sends a read-only Python program to the selected server over its standard input. The viewer stores no credentials and collects no telemetry.
 

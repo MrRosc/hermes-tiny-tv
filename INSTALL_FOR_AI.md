@@ -1,6 +1,10 @@
 # Hermes Tiny TV · Install with Hermes
 
-**0.1.0-alpha.6** · Give this file to Hermes or another assistant. Use one goal at a time, especially with a small model. The kit contains the software. This file alone is enough to plan.
+**0.1.0-alpha.7** · Give this file to Hermes or another assistant. Use one goal at a time, especially with a small model. The kit contains the software. This file alone is enough to plan.
+
+**Source snapshot.** Stop before gateway installation unless the matching alpha.7 release guide contains both verified pins in “Release data for G2”.
+
+**Bell commands depend on the installed gateway version.** On alpha.7, reply to a specific report with `/tvseen` or send it by itself while idle to choose one message. `/tvseen_all` clears all tracked notifications. On earlier versions, `/tvseen` clears everything. Do not acknowledge any alerts for the user. The owner should review the pending reports first.
 
 ## A message to send your assistant
 
@@ -92,7 +96,7 @@ Copy this original file as `INSTALL_FOR_AI.md` into a fresh Linux folder with a 
 This verifies the bundle before cloning it and checks the exact commit before installation. The source folder must be new.
 
 ```sh
-file=Hermes-Tiny-TV-0.1.0-alpha.6.bundle &&
+file=Hermes-Tiny-TV-0.1.0-alpha.7.bundle &&
 test ! -e hermes-tiny-tv &&
 sum=$(sha256sum "$file" | cut -d' ' -f1) &&
 test "${#sum}" -eq 64 &&
@@ -127,7 +131,7 @@ hermes -p tinytest plugins enable hermes-tiny-tv
 hermes -p tinytest plugins list --user --json
 ```
 
-Check for `hermes-tiny-tv`, `0.1.0-alpha.6` and `enabled`. The plugin stays quiet with no allowed sender. Have the user check locally that the sender list is empty before editing. The user should replace `YOUR_NUMERIC_TELEGRAM_ID` locally with their own numeric Telegram user ID, keeping the quotes and brackets. Stop if this would replace an existing entry.
+Check for `hermes-tiny-tv`, `0.1.0-alpha.7` and `enabled`. The plugin stays quiet with no allowed sender. Have the user check locally that the sender list is empty before editing. The user should replace `YOUR_NUMERIC_TELEGRAM_ID` locally with their own numeric Telegram user ID, keeping the quotes and brackets. Stop if this would replace an existing entry.
 
 ```sh
 hermes -p tinytest config set plugins.entries.hermes-tiny-tv.settings.allowed_senders '["YOUR_NUMERIC_TELEGRAM_ID"]'
@@ -196,6 +200,6 @@ Keep the test profile and the user's files in place.
 ## Release data for G2
 
 ```text
-Commit 31d00a3754672a1b88d74ef00c3ffd871e2cdc82
-Bundle 15a7ee1b6f8077788c5d1466a69c7e3e1d671e3089a18d0ff25874e4b532c952
+Commit ALPHA7_COMMIT_PENDING
+Bundle ALPHA7_BUNDLE_PENDING
 ```

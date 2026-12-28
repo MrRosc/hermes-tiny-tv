@@ -33,7 +33,7 @@ class BellTests(unittest.TestCase):
         with patch.object(self.bell, "_markers", side_effect=AssertionError):
             self.bell.refresh()
             self.bell.command("")
-            self.bell.command("seen")
+            self.bell.command("all")
             self.bell.command("off")
         self.assertFalse(self.data.exists())
 
@@ -45,7 +45,7 @@ class BellTests(unittest.TestCase):
         self.assertEqual(self.bell.refresh(), 1)
         self.bell.command("on")
         self.assertEqual(self.bell.refresh(), 1)
-        self.bell.command("seen")
+        self.bell.command("all")
         self.index.unlink()
         self.bell = Bell(self.data, self.home, "42")
         self.assertEqual(self.bell.refresh(), 0)
@@ -65,10 +65,10 @@ class BellTests(unittest.TestCase):
         self.add(1)
         self.assertEqual(self.bell.refresh(), 1)
         self.add(2, "other")
-        self.bell.command("seen")
+        self.bell.command("all")
         self.assertEqual(self.bell.refresh(), 1)
-        self.bell.command("seen")
-        self.bell.command("seen")
+        self.bell.command("all")
+        self.bell.command("all")
         self.assertEqual(self.bell.refresh(), 0)
 
     def test_bad_input_and_storage_failure_do_not_clear(self):
@@ -81,7 +81,7 @@ class BellTests(unittest.TestCase):
             self.assertIn("unavailable", self.bell.command(""))
         self.save()
         with patch("hermes_tiny_tv.bell.os.replace", side_effect=PermissionError):
-            self.assertIn("No change", self.bell.command("seen"))
+            self.assertIn("No change", self.bell.command("all"))
         self.assertEqual(self.bell.refresh(), 1)
         self.assertEqual(list(self.data.glob(".bell-*")), [])
 
@@ -117,12 +117,100 @@ class BellTests(unittest.TestCase):
         self.save()
         self.assertEqual(self.bell.refresh(), 10)
         self.assertIn("9+", self.bell.command(""))
-        self.bell.command("seen")
+        self.bell.command("all")
         del self.rows["telegram:42:1"]
         self.add(MAX_MARKERS + 1)
         self.assertEqual(self.bell.refresh(), 1)
         self.assertEqual(len(json.loads(self.bell.path.read_bytes())["seen"]), MAX_MARKERS)
         self.assertLess(self.bell.path.stat().st_size, 128 * 1024)
+
+    def test_individual_ack_persists_and_never_matches_by_title(self):
+        from hermes_tiny_tv.bell import _digest
+        self.bell.command("on")
+        self.add(1, "same")
+        self.add(2, "same")
+        self.add(3, "other")
+        self.assertEqual(self.bell.refresh(), 2)
+        keys = [_digest(f"telegram:42:{i}") for i in (1, 2, 3)]
+        self.assertEqual([key for key, _ in self.bell.choices()], keys[::-1])
+        self.bell.command("one", keys[0])
+        self.bell = Bell(self.data, self.home, "42")
+        self.assertEqual(self.bell.refresh(), 2)
+        self.assertIn("Nothing cleared", self.bell.command("one", keys[0]))
+        self.bell.command("one", keys[1])
+        self.assertEqual(self.bell.refresh(), 1)
+        self.add(4, "same")
+        self.assertEqual(self.bell.refresh(), 2)
+        self.assertIn("Nothing cleared", self.bell.command("one", keys[1]))
+        self.assertEqual(self.bell.refresh(), 2)
+        self.assertNotIn(b"same", self.bell.path.read_bytes())
+
+    def test_v1_upgrade_keeps_unbound_alerts_without_guessing(self):
+        from hermes_tiny_tv.bell import _digest
+        self.add(1)
+        self.bell.command("on")
+        old_key = _digest("telegram:42:1")
+        v1 = dict(v=1, owner=_digest("telegram:42:"), seen=[old_key],
+                  pending=[_digest("Cronjob Response: news")])
+        self.bell.path.write_text(json.dumps(v1))
+        self.bell = Bell(self.data, self.home, "42")
+        self.assertEqual(self.bell.refresh(), 1)
+        self.assertEqual(self.bell.choices(), [])
+        self.assertIn("Older alerts", self.bell.command(""))
+        self.assertIn("Nothing cleared", self.bell.command("one", old_key))
+        self.add(2)
+        self.assertEqual(self.bell.refresh(), 1)
+        self.assertEqual(len(self.bell.choices()), 1)
+        self.bell.command("one", _digest("telegram:42:2"))
+        self.bell = Bell(self.data, self.home, "42")
+        self.assertEqual(self.bell.refresh(), 1)
+        self.assertEqual(json.loads(self.bell.path.read_bytes())["v"], 2)
+        self.bell.command("all")
+        self.assertEqual(Bell(self.data, self.home, "42").refresh(), 0)
+
+    def test_count_underflows_red_nine_only_after_all_extra_titles_are_gone(self):
+        self.bell.command("on")
+        for n in range(1, 13):
+            self.add(n, f"Digest {n}")
+        self.assertEqual(self.bell.refresh(), 10)
+        items = self.bell.choices()
+        self.assertEqual(len(items), 12)
+        for i, expected in enumerate((10, 10, 9, 8)):
+            self.bell.command("one", items[i][0])
+            self.bell = Bell(self.data, self.home, "42")
+            self.assertEqual(self.bell.refresh(), expected)
+
+    def test_deferred_messages_are_retried_when_storage_frees_up(self):
+        self.bell.command("on")
+        self.rows = {f"telegram:42:{i+1}": {"cron_delivery": f"Cronjob Response: name {i}"}
+                     for i in range(MAX_MARKERS)}
+        self.save()
+        self.assertEqual(self.bell.refresh(), 10)
+        self.bell = Bell(self.data, self.home, "42")
+        self.assertEqual(self.bell.refresh(), 10)
+        del self.rows["telegram:42:1"]
+        self.add(MAX_MARKERS + 1, "new arrival")
+        self.bell.refresh()
+        self.assertIn("Queue full", self.bell.command(""))
+        self.bell.command("one", self.bell.choices()[0][0])
+        self.bell.refresh()
+        self.assertIn("new arrival", self.bell.choices()[0][1])
+        self.assertNotIn("Queue full", self.bell.command(""))
+        self.assertEqual(Bell(self.data, self.home, "42").refresh(), 10)
+
+    def test_invalid_v2_and_atomic_failure_do_not_clear(self):
+        self.bell.command("on")
+        self.add(21)
+        self.bell.refresh()
+        key = self.bell.choices()[0][0]
+        before = self.bell.path.read_bytes()
+        with patch("hermes_tiny_tv.bell.os.replace", side_effect=PermissionError):
+            self.assertIn("No change", self.bell.command("one", key))
+        self.assertEqual(self.bell.refresh(), 1)
+        self.assertEqual(self.bell.path.read_bytes(), before)
+        for invalid in ([], {"x": key}, {key: "y"}, {key: None}):
+            self.bell.path.write_text(json.dumps(dict(json.loads(before), pending=invalid)))
+            self.assertIn("Reset", Bell(self.data, self.home, "42").command("on"))
 
     def test_pending_survives_final_state_but_expires_with_source(self):
         path = self.home / "status.json"

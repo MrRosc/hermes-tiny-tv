@@ -1,11 +1,12 @@
 name: hermes-tiny-tv
-version: "0.1.0-alpha.6"
+version: "0.1.0-alpha.7"
 description: Display Hermes activity and an optional Telegram cron report bell on a DIY mini TV or desktop preview.
 requires_hermes: ">=1.1.1"
 provides_hooks:
   - on_session_end
   - on_tool_start
   - post_tool_call
+  - pre_gateway_dispatch
   - pre_llm_call
 config_schema:
   allowed_senders:

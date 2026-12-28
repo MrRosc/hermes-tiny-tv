@@ -1,5 +1,11 @@
 # Changelog
 
+## Hermes Tiny TV 0.1.0-alpha.7 development preview
+
+- **Changed command:** Reply to one scheduled report with `/tvseen`. Send it on its own to pick a message when idle. Canceling leaves the bell unchanged. Use `/tvseen_all` for the previous clear-all behavior.
+- Keep distinct message references across restarts. The TV still counts distinct titles and pulses a red 9 above nine titles. Repeated titles and split deliveries have separate message entries.
+- Preserve older alerts that lack a message reference until a full clear. The new private bell file uses format 2. Save the previous file before upgrading a live profile. See [migration and rollback](docs/architecture.md#bell-state-upgrades).
+
 ## Hermes Tiny TV 0.1.0-alpha.6 development preview
 
 - Hold DONE and ERROR for two seconds after the TV acknowledges the first frame. This keeps the final picture visible even when a status update arrives late. New activity or a lost connection takes priority. Bell updates do not restart the timer.

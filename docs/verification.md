@@ -44,11 +44,21 @@ The tested `Hermes-Tiny-TV-0.1.0-alpha.6-Test-Kit.zip` was 146,412 bytes. Its SH
 
 ## Check one scheduled report
 
+These steps require an alpha.7 gateway. On older versions `/tvseen` clears all pending notifications.
+
 1. Use a test profile with one allowed sender. Start the live viewer and send `/tvbell on` in that sender's Telegram DM. Check `/tvbell` for a zero baseline. If reports are already pending, review them before clearing anything.
 2. Ask Hermes to schedule one report in five minutes with a unique title, a fixed reply such as `BELL TEST OK`, no tools and standard response wrapping. Deliver it to the same DM. Review any approval request before the scheduled time.
 3. Wait for a separate message headed `Cronjob Response: <title>`. The scheduling confirmation alone does not count. If the report is missing, check the job's status before scheduling a replacement.
 4. With no other deliveries, `/tvbell` should report one pending title. Look for a bell and 1 on the TV. Reading the chat leaves the count unchanged.
-5. Once you have reviewed all pending reports, send `/tvseen`. Check that the bell disappears and the count returns to zero. This command clears all observed titles.
+5. Send `/tvseen` without replying and choose **Cancel**. Confirm the count remains one. Use Telegram's **Reply** on the actual report and send `/tvseen`. Verify that the bell disappears after that single-message report.
+
+### Check two reports on alpha.7
+
+1. Use the same disposable profile with no pending alerts. Arrange two short, wrapped reports with different titles. Confirm two distinct report messages and a steady 2.
+2. Reply to the first report with `/tvseen`. Expect 1. Reply again to the same message. Expect no change.
+3. Open the picker with `/tvseen` while idle. Check the remaining title. Cancel and verify 1, then repeat and select the report. Expect 0.
+4. With two new pending reports, review both and send `/tvseen_all`. Expect 0. Confirm a later arrival lights the bell again.
+5. Repeat with two reports sharing a title. Both messages must be selectable, even though the TV shows 1. Acknowledging either one must leave the other pending. Use a fresh snapshot to confirm each transition.
 
 ## 1. Check the viewer and SDK hooks
 
@@ -93,7 +103,7 @@ These checks require a separate test environment. Never point a second viewer at
 | Send two different wrapped cron reports to that DM, one in several parts | The count reaches two. An ordinary message, a silent run and another user's report leave it unchanged. Inspect only synthetic test data. |
 | Restart the test gateway and open the owner's chat | The count returns on a fresh snapshot and remains until acknowledged. |
 | Accumulate nine distinct titles and then a tenth | The white 9 turns red in place. Check two pulse cycles and a USB reconnect. The bell, portrait and caption stay steady. No late animation frames appear after acknowledgment. |
-| Send `/tvseen` during a long search, then restart | The badge disappears without canceling the search. Cleared items stay cleared. A new delivery can light the bell again. |
+| Reply to the only pending message with `/tvseen` during a long search, then restart | A recognized reply clears that message without canceling the search. If reply routing is unavailable, the count stays unchanged. Cleared items stay cleared. A new delivery can light the bell again. |
 | Send `/tvbell off` | The private bell file disappears. The plugin stops consulting the reply index. The 12 states continue to work. |
 | Pause the writer or interrupt file access | A stale record goes offline after 13 seconds. New snapshots restore live mode. |
 | Start the viewer with [an SSH alias](../README.md#if-hermes-runs-on-a-server), then interrupt the link | The badge disappears when the stream closes or expires. After reconnecting, only the newest state appears. Verify that both computers have synchronized clocks. |
