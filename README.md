@@ -22,11 +22,11 @@ Both GIFs show a custom theme. The default viewer displays colored captions on b
 
 ## Development preview
 
-**0.1.0-alpha.7** adds a report picker and a separate command to clear all tracked notifications. The new commands still need a live Telegram test. **On alpha.6 and earlier, `/tvseen` clears every tracked title.** Check your gateway version before trying the new commands.
+**0.1.0-alpha.7** lets you acknowledge a single report by replying to it or choosing it from a list. Use `/tvseen_all` to clear all tracked notifications. **On alpha.6 and earlier, `/tvseen` clears every tracked title.** Check your gateway version first.
 
 The USB viewer holds DONE and ERROR for two seconds after the TV acknowledges the frame. New activity takes priority, and the bell can still update during those two seconds.
 
-In a [live Telegram test](docs/verification.md#tested-setup), the alpha.6 viewer held DONE for 2.017 seconds on a physical TV. A new scheduled report lit the bell on STANDBY. The gateway ran alpha.5 with the same six Python files as alpha.6. The alpha.6 bundle also passed both plugin isolation modes in disposable profiles. Independent testing on a second computer and display is still pending.
+In [live Telegram tests](docs/verification.md#alpha7-r2-results), a 240 × 240 TV showed two pending reports. Replying to one brought the count down to one. Selecting the other in Telegram removed the bell. A separate test cleared two reports at once. Testing on a second computer and display is still pending.
 
 ## Ask Hermes for help
 
@@ -40,7 +40,7 @@ Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) and name
 | A matching offline Test Kit | Open `START-HERE.md`. For an offline plugin install, place `viewer/INSTALL_FOR_AI.md` and the `.bundle` from `gateway/` together on Linux. Follow G1, G2A and G3. |
 | A Linux test machine with access to the GitHub repository | Use G2B instead of G2A only if you choose a GitHub install. This route still needs a live download check. |
 
-The repository ZIP has no Git bundle. See the [offline installation results](docs/verification.md#offline-guide-rehearsal) for the exact kit and revision tested.
+The repository ZIP has no Git bundle. See the [alpha.7 profile tests](docs/verification.md#alpha7-r2-results) and the [earlier alpha.6 guide rehearsal](docs/verification.md#offline-guide-rehearsal).
 
 ## Try the 18-second demo
 
@@ -114,7 +114,7 @@ Keep the two clocks in sync. If the viewer stays offline, check host trust, SSH 
 
 ## Turn on the bell in Telegram
 
-Configure one Telegram ID in `allowed_senders` and use that account's private chat with the bot. The bell starts off. Read the [data access notes](docs/architecture.md#scheduled-reports) before enabling it.
+Configure one Telegram ID in `allowed_senders`. **Send bell commands in that account's private chat with the bot.** If you normally use a group topic, open the bot's profile and start a private chat. Groups and their topics cannot display your report list or change the bell. The bell starts off. Read the [data access notes](docs/architecture.md#scheduled-reports) before enabling it.
 
 | Send | What happens |
 | --- | --- |
@@ -124,11 +124,19 @@ Configure one Telegram ID in `allowed_senders` and use that account's private ch
 | `/tvseen_all` | Clear every notification the plugin has already tracked, including ones you missed. |
 | `/tvbell off` | Stop watching and remove the plugin's bell data. Activity still works. |
 
-**Skip the typing.** In the bot’s private chat, tap **Menu → /tvseen**. Pick a message or cancel. When the bot is busy or the picker is unavailable, use Telegram’s **Reply** on the report and send `/tvseen`. If Hermes cannot identify your reply, nothing is cleared automatically.
+**Skip the typing.** In the bot’s private chat, tap **Menu → /tvseen**. If the buttons are numbered, match the number to the title in the current list. The newest message appears first. Choose **Cancel** to keep all alerts.
+
+When the bot is busy or the picker is unavailable, use Telegram’s **Reply** on the original report and send `/tvseen`. Replying again to the same report leaves the other alerts alone.
 
 If the command is missing, tap the highlighted `/tvseen` in the bot's reply to `/tvbell on`. Pin that reply for next time, or [add the command to the Telegram menu](docs/install.md#telegram-command-menu). You can always type `/tvseen`.
 
-The screen counts **distinct pending titles**. Two messages called “Morning briefing” share one slot. Each message has its own entry in the picker, newest first. A reply acknowledges only that message, so the bell stays lit if another part or a later briefing is pending. Use `/tvseen_all` only after reviewing everything. Opening a chat does not clear the count. The [Telegram Bot API](https://core.telegram.org/bots/api#update) provides no read receipt for this private chat.
+The screen counts **distinct pending titles**. Two messages called “Morning briefing” share one slot. Each message has its own entry in the picker, newest first. A reply acknowledges only that message, so the bell stays lit if another part or a later briefing is pending. Use `/tvseen_all` only after reviewing everything. Opening the chat leaves the count unchanged.
+
+> **Proposal for Hermes · Clear the bell when a report is read**
+>
+> Could Hermes pass read receipts to plugins when a messaging platform provides them? Tiny TV could then clear each notification as you read the corresponding report.
+>
+> The [Telegram Bot API](https://core.telegram.org/bots/api#update) doesn’t send read receipts for private bot chats. Could Hermes let plugins add a **Mark as read** button to each scheduled report instead? One tap would clear that alert without typing a command.
 
 | Display | Pending titles |
 | --- | --- |

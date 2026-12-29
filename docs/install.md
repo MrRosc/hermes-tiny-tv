@@ -10,7 +10,7 @@ The **plugin** runs on the Hermes gateway computer. The **viewer** runs on the c
 | Install the plugin and check the configuration | Follow steps 1–3 on a Linux test system with Hermes Agent 1.1.1 and Git. |
 | See a real Telegram request | Continue with steps 4–5 using your own test bot. |
 
-On 29 December 2026 the earlier **alpha.6** Git bundle passed installation in two fresh Linux profiles, one using `in_process` and one using `host`. The tests verified the commit, all 38 installed files, activation, sender filtering, recurring status updates, simulated events and plugin cleanup. GitHub authentication, bot setup and a physical display were outside that test.
+The **alpha.7 R2** offline bundle passed installation in two fresh Linux profiles, one using `in_process` and one using `host`. Both tests used simulated Telegram events. See the [verification record](verification.md#alpha7-r2-results) for the separate live Telegram and display tests.
 
 ## 1. Create a test profile
 
@@ -28,7 +28,7 @@ Use this guide with the matching alpha.7 kit. The bundle pins the plugin code. T
 
 ### Option A · Local Git bundle
 
-This route worked offline with the alpha.6 kit. In the test kit, copy the **gateway** folder to the Linux test computer. If you received only the bundle, put it in a new folder. Open a shell in the folder containing the bundle. Use a path without spaces or URL punctuation.
+Copy the **gateway** folder from the test kit to the Linux test computer. If you received only the bundle, put it in a new folder. Open a shell in the folder containing the bundle. Use a path without spaces or URL punctuation.
 
 ```sh
 sha256sum Hermes-Tiny-TV-0.1.0-alpha.7.bundle

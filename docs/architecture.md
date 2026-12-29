@@ -25,7 +25,7 @@ The writer keeps this version 1 format when the count is zero. With pending repo
 {"v":2,"state":"searching","updated_ms":1700000000000,"pending":3}
 ```
 
-`updated_ms` is Unix time in milliseconds. Both examples have expired. The [reader](../hermes_tiny_tv/wire.py) checks the exact fields for each version, a known state and at most 160 bytes. Version 2 requires an integer count from 1 through 10, where 10 means 9+. The reader rejects records aged 13 seconds or older and timestamps more than one second in the future. After two seconds DONE or ERROR returns to STANDBY with the same count. A missing or rejected snapshot produces offline standby with no badge. The next fresh snapshot restores the current count.
+`updated_ms` is Unix time in milliseconds. Both examples have expired. The [reader](../hermes_tiny_tv/reader.py) checks the exact fields for each version, a known state and at most 160 bytes. Version 2 requires an integer count from 1 through 10, where 10 means 9+. The reader rejects records aged 13 seconds or older and timestamps more than one second in the future. After two seconds DONE or ERROR returns to STANDBY with the same count. A missing or rejected snapshot produces offline standby with no badge. The next fresh snapshot restores the current count.
 
 ## Scheduled reports
 

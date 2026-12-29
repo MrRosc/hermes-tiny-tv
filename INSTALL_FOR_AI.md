@@ -4,7 +4,9 @@
 
 **Use the copy from `viewer/` throughout installation.** It includes the exact installer pins for the bundled code. The source checkout inside the bundle predates those two pins. Never substitute the older kit.
 
-**Bell commands depend on the installed gateway version.** On alpha.7, reply to a specific report with `/tvseen` or send it by itself while idle to choose one message. `/tvseen_all` clears all tracked notifications. On earlier versions, `/tvseen` clears everything. Do not acknowledge any alerts for the user. The owner should review the pending reports first.
+**Bell commands depend on the installed gateway version.** Use the configured owner's private Telegram chat with the bot. If a group topic returns an owner-only warning, switch to the private chat and check `/tvbell` there. This checks the count without clearing it.
+
+On alpha.7, reply to a specific report with `/tvseen` or send it by itself while idle to choose one message. Match numbered buttons to the current list. `/tvseen_all` clears all tracked notifications, including any tracked since the list opened. On earlier versions, `/tvseen` clears everything. Do not acknowledge any alerts for the user. The owner should review the pending reports first.
 
 ## A message to send your assistant
 

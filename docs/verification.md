@@ -6,6 +6,24 @@ Run commands from the repository root. The automated suite uses synthetic events
 
 On 28 and 29 December 2026 a Windows computer drove one preflashed ST7789 240 × 240 display over USB. The device reported espdisp 0.8 and a 24,576-byte JPEG limit. A local test harness used a native Windows serial adapter and read the gateway snapshot over SSH. The private theme, connection details and test harness are outside this repository.
 
+### Alpha.7 R2 results
+
+On 29 December 2026 the gateway and viewer used the alpha.7 source at `dec342632891dcb4a5f60270b740a082d11dacd0`. The live trials used the configured owner's private Telegram chat and real scheduled reports with different titles.
+
+| Action | Observed result |
+| --- | --- |
+| Open the picker with two pending reports and choose Cancel | Both reports stayed pending. The bot confirmed that it cleared nothing. |
+| Reply to report A with `/tvseen` | The TV changed from 2 to 1. The reader verified that only B remained. Repeating the reply to A left B pending. |
+| Select B in the picker | The first trial timed out before this step. A second run verified the same pending B and resumed at 1. The owner selected the only report listed and saw the bell disappear. A fresh snapshot confirmed zero. |
+| Use `/tvseen_all` with a new pair | The TV acknowledged 0 → 1 → 2 → 0. Telegram confirmed that all tracked notifications were cleared. A later heartbeat confirmed zero. The board acknowledged 31 frames and replied to PING. |
+| Send a bell command in a group topic | The bot required the owner's private chat. The group received no list of report titles. |
+
+The normal Windows viewer recovered with a live SSH connection and a USB acknowledgment after each run, including the timeout. The paired trials did not cover a shared title, a delivery after the bulk clear, a second display or a clean firmware build.
+
+**Separate installation checks.** The offline Git bundle installed in two disposable Linux profiles, one in `in_process` mode and one in `host` mode. Both passed activation, quiet defaults, sender checks, heartbeat updates, simulated activity, bell commands and cleanup. A separate test profile exercised upgrade, rollback and reactivation. These checks used synthetic input. The exact shell walkthrough below used the earlier alpha.6 kit. Installing alpha.7 directly from GitHub remains unverified.
+
+### Earlier alpha.5 and alpha.6 results
+
 | Test | Observed result |
 | --- | --- |
 | Live Telegram turn on alpha.5 | The board acknowledged 12 frames, including THINKING, SEARCHING, CODING, WORKING, DONE and STANDBY. The last two acknowledgments were only 0.2 seconds apart. |
@@ -17,13 +35,13 @@ On 28 and 29 December 2026 a Windows computer drove one preflashed ST7789 240 ×
 | Alpha.6 in two fresh Hermes profiles | On 29 December 2026 the local Git bundle installed at the pinned revision in both the default in-process mode and the separate plugin host. Both passed the fresh profile checks. |
 | Offline guide on Linux | In a separate in-process run, the six commands in G1, G2A and G3 created a fresh profile, installed the pinned source with activation deferred, then enabled it and set one test sender. |
 
-The timing test used a simulated error. The stock USB demo used sample counts. The 29 December live run used real Telegram activity and the alpha.6 viewer from commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82`. All six gateway Python files matched the installed alpha.5 package byte for byte. The gateway kept its alpha.5 manifest throughout the test.
+The timing test used a simulated error. The stock USB demo used sample counts. The alpha.6 viewer trial used real Telegram activity and viewer commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82`. All six gateway Python files matched the installed alpha.5 package byte for byte. The gateway kept its alpha.5 manifest throughout that trial.
 
 ### Fresh profile results
 
 The CLI installed commit `31d00a3754672a1b88d74ef00c3ffd871e2cdc82` from a local Git URL inside a networkless container. Both installations matched the 38 tracked files in the source ZIP for that commit. The test kit also contains newer documentation for the viewer and a separate Git bundle for installation. The test verified the installation pin, enabled state and readback of a single allowed sender. The [installation guide](install.md) describes those commands.
 
-The gateway plugin manager registered both bell commands. With an empty sender list, a simulated request produced no status file. With a configured sender, two standby updates had increasing timestamps. An unauthorized sender left the display idle. An authorized test turn passed through THINKING, SEARCHING, THINKING, DONE and STANDBY. Unloading removed both commands and stopped the writer.
+The alpha.6 gateway plugin manager registered both bell commands. With an empty sender list, a simulated request produced no status file. With a configured sender, two standby updates had increasing timestamps. An unauthorized sender left the display idle. An authorized test turn passed through THINKING, SEARCHING, THINKING, DONE and STANDBY. Unloading removed both commands and stopped the writer.
 
 The lab used synthetic events. It did not contact Telegram, GitHub or a USB device. A live run with both components installed as alpha.6, a second computer and display, and a clean firmware build remain unverified.
 
@@ -57,7 +75,7 @@ These steps require an alpha.7 gateway. On older versions `/tvseen` clears all p
 1. Use the same disposable profile with no pending alerts. Arrange two short, wrapped reports with different titles. Confirm two distinct report messages and a steady 2.
 2. Reply to the first report with `/tvseen`. Expect 1. Reply again to the same message. Expect no change.
 3. Open the picker with `/tvseen` while idle. Check the remaining title. Cancel and verify 1, then repeat and select the report. Expect 0.
-4. With two new pending reports, review both and send `/tvseen_all`. Expect 0. Confirm a later arrival lights the bell again.
+4. With two new reports in a quiet test profile, review both and check that nothing else is pending. Send `/tvseen_all` once. Expect 2 to change directly to 0. This command clears every report tracked when it runs. Confirm a later arrival lights the bell again.
 5. Repeat with two reports sharing a title. Both messages must be selectable, even though the TV shows 1. Acknowledging either one must leave the other pending. Use a fresh snapshot to confirm each transition.
 
 ## 1. Check the viewer and SDK hooks
