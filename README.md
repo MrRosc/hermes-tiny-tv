@@ -6,7 +6,7 @@ Send a request to **Hermes Agent** in Telegram and watch a DIY 240 × 240 ESP32 
 
 [See it in action](#see-it-in-action) · [Try the desktop demo](#try-the-18-second-demo) · [Install in a fresh Hermes profile](docs/install.md) · [Ask Hermes for help](#ask-hermes-for-help)
 
-**Scheduled reports** can light up a small gold bell beside the picture. Choose [one report or all notifications](#turn-on-the-bell-in-telegram) in the same chat. The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
+**Scheduled reports** can light up a small gold bell beside the picture. In your private chat with the bot, acknowledge [one report or all notifications](#turn-on-the-bell-in-telegram). The bell uses the existing gateway and viewer. It needs no extra package, Telegram account login or firmware change.
 
 ## See it in action
 
@@ -104,7 +104,9 @@ Use an existing, trusted OpenSSH alias with noninteractive access to the server 
 python -m client --ssh my-server
 ```
 
-This opens the desktop viewer. Add `--port COM12` for a TV on that serial port. The default remote path is `~/.hermes/plugin-data/hermes-tiny-tv/status.json`. For a named profile or a Docker bind mount, specify the file as it appears **on the SSH host**.
+This opens the desktop viewer for the default profile at `~/.hermes/plugin-data/hermes-tiny-tv/status.json`. Add `--port COM12` for a TV on that serial port.
+
+For a named profile, Docker bind mount or read-only export, pass the path **as seen by the SSH account**. It must start with `/` or `~/` and end with `/plugin-data/hermes-tiny-tv/status.json`. For the `tinytest` profile, see the [Windows example](docs/install.md#5-check-the-viewer).
 
 ```sh
 python -m client --ssh my-server --status /srv/hermes/plugin-data/hermes-tiny-tv/status.json
@@ -154,11 +156,18 @@ To try it, follow the [one-report check](docs/verification.md#check-one-schedule
 
 Close the preview window or press Ctrl+C in the USB viewer's terminal to release the port. This leaves the gateway running. To stop alerts and remove the saved bell state, send `/tvbell off` in the same Telegram DM while the plugin is still active.
 
-For a [CLI-managed installation](https://hermesagent.com/docs/user-guide/cli), select the profile you used for setup. Run `hermes plugins disable hermes-tiny-tv` to disable the plugin or `hermes plugins remove hermes-tiny-tv` to uninstall it. Follow the CLI's reload instructions. Keep a copy of your own theme outside the installation directory before uninstalling. The viewer never changes the TV firmware.
+For a [CLI-managed installation](https://hermesagent.com/docs/user-guide/cli), use the same profile you chose during setup. The examples below target the test profile. If you used a different name, replace `tinytest` with that name. Choose one action.
+
+| Goal | Command |
+| --- | --- |
+| Disable the plugin and keep it installed | `hermes -p tinytest plugins disable hermes-tiny-tv` |
+| Uninstall the plugin from this profile | `hermes -p tinytest plugins remove hermes-tiny-tv` |
+
+Back up your theme outside the installation directory before uninstalling. Follow the CLI's reload instructions for the selected profile. Neither command changes the TV firmware.
 
 ## Background activity and privacy
 
-The plugin uses sender, session and tool information to choose one state. The snapshot contains the format version, state name, timestamp and an optional capped count. Messages, tool arguments, results and chat IDs stay out of it. Restrict read access to people who may see activity, timing and the report count.
+The plugin follows requests from allowed Telegram senders, including requests in group topics that reach Hermes. Bell controls and the report list are available only in the configured owner's private chat. The snapshot contains the format version, state name, timestamp and an optional capped count. Messages, tool arguments, results and chat IDs stay out of it. Restrict read access to people who may see activity, timing and the report count.
 
 The gateway sends incoming events to a reply hook before authorization. The hook recognizes `/tvseen` replies in the configured private chat. Only the authorized command can change the count. Hermes displays the selected chat’s pending titles and message numbers in the picker. With the bell on, the plugin parses the shared local Hermes reply index, which can contain excerpts and attachment paths from other chats in this profile. It filters for the owner's Telegram cron markers. Only hashed identifiers and report title hashes are saved in the private bell file. Keep this file private and away from the viewer.
 

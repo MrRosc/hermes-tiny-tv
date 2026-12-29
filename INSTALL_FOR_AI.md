@@ -168,7 +168,7 @@ Confirm a fresh `~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.j
 
 ## L2 · Windows live viewer
 
-In the same folder as step D, run its first two commands. Expect 12 rows. Use an existing trusted OpenSSH alias that works without prompts. The remote account needs `python3` and read access to the snapshot. Replace `my-server` locally. Keep the explicit test profile path. For Docker or a different account, use the absolute path visible to the SSH login.
+In the same folder as step D, run its first two commands. Expect 12 rows. Use an existing trusted OpenSSH alias that works without prompts. The remote account needs Python 3.10 or newer as `python3` and read access to the snapshot. Replace `my-server` locally. Keep the explicit test profile path. For Docker or a separate export, use the path visible to the SSH account. It must start with `/` or `~/` and end with `/plugin-data/hermes-tiny-tv/status.json`.
 
 ```powershell
 python -m client --ssh my-server --status '~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.json'

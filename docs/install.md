@@ -110,7 +110,7 @@ python -m client --status "$HOME/.hermes/profiles/tinytest/plugin-data/hermes-ti
 
 **Windows computer with an existing SSH connection**
 
-Replace `my-server` with your trusted, noninteractive SSH alias. The remote account needs Python 3.10 or newer as `python3` and read access to the status file.
+Replace `my-server` with your trusted, noninteractive SSH alias. The remote account needs Python 3.10 or newer as `python3` and read access to the status file. Use the path visible to that account, starting with `/` or `~/` and ending with `/plugin-data/hermes-tiny-tv/status.json`. Quote a path starting with `~/` so the remote account resolves it.
 
 ```powershell
 python -m client --ssh my-server --status '~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.json'
