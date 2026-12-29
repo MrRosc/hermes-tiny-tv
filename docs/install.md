@@ -6,7 +6,7 @@ The **plugin** runs on the Hermes gateway computer. The **viewer** runs on the c
 
 | What you want to try | Where to start |
 | --- | --- |
-| The 18-second demo without Hermes | Open the viewer folder and follow **Try the 18-second demo** in `README.md`. |
+| The 18-second demo without Hermes | Open the folder containing `plugin.yaml` and `client/` and follow [Try the 18-second demo](../README.md#try-the-18-second-demo). |
 | Install the plugin and check the configuration | Follow steps 1–3 on a Linux test system with Hermes Agent 1.1.1 and Git. |
 | See a real Telegram request | Continue with steps 4–5 using your own test bot. |
 
@@ -24,7 +24,11 @@ Keep `-p tinytest` on every subsequent Hermes command. You can complete the inst
 
 ## 2. Install from one source
 
-Use this guide with the matching alpha.7 kit. The bundle pins the plugin code. The two installation guides in `viewer/` add the verified checksum and commit after the bundle was built. Keep using the guides from `viewer/` after cloning. The alpha.6 kit does not include selective acknowledgment.
+**If you came from GitHub**, go to [option B](#option-b-from-github). The repository root contains `client/`, `plugin.yaml` and `INSTALL_FOR_AI.md`. The GitHub source ZIP uses the same layout. No offline kit is required.
+
+**If you have the alpha.7 R2 offline kit**, use option A. Keep its `viewer/docs/install.md` open throughout. The copy inside the bundle was written before the final checksum and commit were available.
+
+Both revisions contain identical plugin and viewer code. The GitHub revision includes five updated documentation files.
 
 ### Option A · Local Git bundle
 
@@ -43,12 +47,12 @@ hermes -p tinytest plugins install "file://$PWD/hermes-tiny-tv" --ref dec3426328
 
 Hermes may warn about the local file URL. Confirm the checkout is the one you just created. Keep that folder in place for the test. Skip option B.
 
-### Option B · GitHub with repository access
+### Option B from GitHub
 
-Use this alternative only after the pinned revision is available on GitHub and you have repository access. Keep credentials out of the command.
+Run this command on the Linux machine with Hermes and GitHub access. It selects the tested revision even if the default branch has moved. Keep credentials out of the command.
 
 ```sh
-hermes -p tinytest plugins install MrRosc/hermes-tiny-tv --ref dec342632891dcb4a5f60270b740a082d11dacd0 --no-enable
+hermes -p tinytest plugins install MrRosc/hermes-tiny-tv --ref 09c8ecec963a778e19f0eaf4fbc06efe67f055a8 --no-enable
 ```
 
 For either route, decline any offer to edit settings interactively and follow step 3. If the security scan blocks installation, stop and review the findings. The extracted viewer ZIP alone cannot serve as a Git source.
@@ -89,7 +93,7 @@ With the default profile layout, look for `~/.hermes/profiles/tinytest/plugin-da
 
 ## 5. Check the viewer
 
-Open a terminal in the folder containing `client` and `plugin.yaml` on the display computer. In the test kit this is the **viewer** folder. Use Python 3.11 or newer with Tk. Install the desktop requirements once.
+Open a terminal in the folder containing `client` and `plugin.yaml` on the display computer. Use the repository root for a checkout or extracted source ZIP. In the offline kit, use the **viewer** folder. Use Python 3.11 or newer with Tk. Install the desktop requirements once.
 
 ```sh
 python -m pip install -r client/requirements-preview.txt

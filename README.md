@@ -30,7 +30,7 @@ In [live Telegram tests](docs/verification.md#alpha7-r2-results), a 240 × 240 T
 
 ## Ask Hermes for help
 
-Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) and name your goal. Even with a small model you can take one step at a time. If Hermes serves your current Telegram chat, it can guide you through the Windows demo or help plan a separate test installation while that chat stays online.
+Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) from the repository root and name your goal. The short prompt asks the assistant to wait for each result before continuing. This helps smaller models stay on track. If Hermes serves your current Telegram chat, it can guide you through the Windows demo or help plan a separate test installation while that chat stays online.
 
 ### Which files do I need?
 
@@ -38,9 +38,9 @@ Give Hermes or another assistant [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md) and name
 | --- | --- |
 | A repository checkout or an extracted source ZIP | Run the demo from the folder containing `plugin.yaml` and `client/`. This folder corresponds to `viewer/` in the test kit. |
 | A matching offline Test Kit | Open `START-HERE.md`. For an offline plugin install, place `viewer/INSTALL_FOR_AI.md` and the `.bundle` from `gateway/` together on Linux. Follow G1, G2A and G3. |
-| A Linux test machine with access to the GitHub repository | Use G2B instead of G2A only if you choose a GitHub install. This route still needs a live download check. |
+| A Linux test machine with GitHub access | [Create a fresh profile](docs/install.md#1-create-a-test-profile), then use [option B](docs/install.md#option-b-from-github) and step 3. For an assistant, these steps are G1, G2B and G3. No offline kit is needed. |
 
-The repository ZIP has no Git bundle. See the [alpha.7 profile tests](docs/verification.md#alpha7-r2-results) and the [earlier alpha.6 guide rehearsal](docs/verification.md#offline-guide-rehearsal).
+The repository ZIP contains the viewer and both guides. The offline bundle is separate. The [installation test](docs/verification.md#github-source-and-offline-installation) used a private GitHub download on Windows and a local Git URL on Linux. Direct installation over HTTPS still needs testing. See the [alpha.7 profile tests](docs/verification.md#alpha7-r2-results) and the [earlier alpha.6 guide rehearsal](docs/verification.md#offline-guide-rehearsal).
 
 ## Try the 18-second demo
 
@@ -130,7 +130,7 @@ When the bot is busy or the picker is unavailable, use Telegram’s **Reply** on
 
 If the command is missing, tap the highlighted `/tvseen` in the bot's reply to `/tvbell on`. Pin that reply for next time, or [add the command to the Telegram menu](docs/install.md#telegram-command-menu). You can always type `/tvseen`.
 
-The screen counts **distinct pending titles**. Two messages called “Morning briefing” share one slot. Each message has its own entry in the picker, newest first. A reply acknowledges only that message, so the bell stays lit if another part or a later briefing is pending. Use `/tvseen_all` only after reviewing everything. Opening the chat leaves the count unchanged.
+The screen counts **distinct pending titles**. Two messages called “Morning briefing” share one slot. The picker lists individual messages that Hermes can still identify in its local index, newest first. A reply acknowledges only that message, so the bell stays lit if another part or a later briefing is pending. Use `/tvseen_all` only after reviewing everything. Opening the chat leaves the count unchanged.
 
 > **Proposal for Hermes · Clear the bell when a report is read**
 >

@@ -29,7 +29,7 @@ The writer keeps this version 1 format when the count is zero. With pending repo
 
 ## Scheduled reports
 
-The [bell adapter](../hermes_tiny_tv/bell.py) runs in the same gateway process. It requires exactly one allowed sender. Commands require that person’s Telegram DM. Direct acknowledgments can run during a turn. The picker opens only when the display has no active turn. Without opt-in the plugin never checks the shared reply index.
+The [bell adapter](../hermes_tiny_tv/bell.py) runs with the plugin on the gateway computer, either in the gateway process or in the separate plugin host. It requires exactly one allowed sender. Commands require that person’s Telegram DM. Direct acknowledgments can run during a turn. The picker opens only when the display has no active turn. Without opt-in the plugin never checks the shared reply index.
 
 1. On `/tvbell on`, remember existing markers so old reports stay quiet. A fresh profile with a missing index starts with an empty baseline.
 2. The writer checks for file changes about once a second and on activity. It reads the profile's `state/rich_sent_index.json` locally. Parsing loads the whole JSON object, including any excerpts and media paths from other conversations. The adapter uses only the owner's Telegram message keys and standard `cron_delivery` markers. It never edits the index.

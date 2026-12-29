@@ -1,8 +1,15 @@
 # Hermes Tiny TV · Install with Hermes
 
-**0.1.0-alpha.7** · Give this file to Hermes or another assistant. Use one goal at a time, especially with a small model. The kit contains the software. This file alone is enough to plan.
+**0.1.0-alpha.7** · Give this file to Hermes or another assistant and choose one goal. This file alone is enough to plan.
 
-**Use the copy from `viewer/` throughout installation.** It includes the exact installer pins for the bundled code. The source checkout inside the bundle predates those two pins. Never substitute the older kit.
+**Keep the guide you started with.** Use the folder containing `plugin.yaml` and `client/` for all viewer commands.
+
+| Starting point | Viewer folder | Linux plugin installation |
+| --- | --- | --- |
+| GitHub checkout or extracted source ZIP | Repository root | G1 → G2B → G3 with GitHub access |
+| Matching alpha.7 R2 offline kit | `viewer/` inside the kit | G1 → G2A → G3 using the bundle in `gateway/` |
+
+For GitHub, use this file from the repository root. The source ZIP does not include a bundle. For the offline kit, keep using its `viewer/INSTALL_FOR_AI.md`. The older files inside the bundle do not contain the final release references.
 
 **Bell commands depend on the installed gateway version.** Use the configured owner's private Telegram chat with the bot. If a group topic returns an owner-only warning, switch to the private chat and check `/tvbell` there. This checks the count without clearing it.
 
@@ -12,7 +19,7 @@ On alpha.7, reply to a specific report with `/tvseen` or send it by itself while
 
 > Read INSTALL_FOR_AI.md. Help me try Hermes Tiny TV. Ask which result I want if it is unclear. Give me one step at a time in my language. Name the computer and the expected result. Wait for evidence before continuing. Leave the gateway serving this chat running.
 
-**Verify the source before running any code, including the demo.** Get the kit from a known maintainer or a verified project source. If someone forwarded it, confirm the archive checksum through a separate trusted channel. The `Bundle` hash covers only the `.bundle` file. It does not cover the ZIP, viewer or this guide. The `Commit` ID selects the source revision. Neither establishes who supplied the kit. If origin is uncertain, stop at planning.
+**Verify the source before running any code, including the demo.** Use the project repository or a kit from a known maintainer. If someone forwarded it, confirm the archive checksum through a separate trusted channel. The `Bundle` hash covers only the `.bundle` file. It does not cover the ZIP, viewer or this guide. The release data at the end identifies the source for each route. A matching hash alone cannot identify the publisher. If origin is uncertain, stop at planning.
 
 ## Pick one goal
 
@@ -32,7 +39,7 @@ Read the user's last message before choosing a command. **Creating the profile i
 | --- | --- |
 | Fresh profile created, kit or bundle available, including offline | **G2A** on Linux |
 | Fresh profile created, GitHub requested with access | **G2B** on Linux |
-| Fresh profile created, source unknown | Ask whether they have the kit |
+| Fresh profile created, source unknown | Ask whether they want GitHub or have the matching offline kit |
 | G2A or G2B installed the plugin successfully with activation deferred | **G3** on Linux |
 | Setup already started the test gateway | **L1** snapshot check, then Windows |
 
@@ -61,13 +68,13 @@ If you are answering over Telegram, keep this conversation available. Identify t
 
 The snapshot contains `v`, `state`, `updated_ms` and optionally `pending`. The count covers distinct report titles awaiting acknowledgment. A value of 10 means ten or more. The timestamp records a write, including routine heartbeats. The file reveals activity and timing. It contains no message text, titles, tool arguments, results or chat IDs. Keep `bell.json` and the reply index private.
 
-A normal SSH login can do more than the viewer needs. For status-only access, have an administrator publish just the fresh snapshot to a separate read-only location, preserving its timestamp. Give a dedicated account access to that export only. Restrict its key to a fixed server-side reader. Test that updates arrive and the key cannot open a shell or read other files. The kit does not configure SSH. With a restricted key the server selects the file. See the optional design in `viewer/docs/architecture.md`.
+A normal SSH login can do more than the viewer needs. For status-only access, have an administrator publish just the fresh snapshot to a separate read-only location, preserving its timestamp. Give a dedicated account access to that export only. Restrict its key to a fixed server-side reader. Test that updates arrive and the key cannot open a shell or read other files. The kit does not configure SSH. With a restricted key the server selects the file. See the [optional access design](docs/architecture.md) in the viewer folder.
 
 **For every step** · Give the step ID, machine, next action and expected result. If the target is unclear, ask which account and machine to use. Use tools only on an authorized target. Otherwise guide the user. Show only the current step. Wait for the actual result before giving the next command. If a prerequisite is missing or a command fails, stop there. Ask for a short redacted error. If a G2 check exits silently, stop and verify the folder, filenames and LF line endings. Never ask for tokens, keys, passwords or a full configuration in chat. Report what was actually observed.
 
 ## D · Windows demo
 
-Extract the whole kit. Open PowerShell in the `viewer` folder containing `plugin.yaml` and `client`. In a source checkout, use the repository root. Use Python 3.11 or later with Tk and pip. You can do this without Hermes, GitHub, Telegram, SSH or hardware. Run one line at a time.
+Open PowerShell in the folder containing `plugin.yaml` and `client/`. Use the repository root for GitHub or `viewer/` for the extracted kit. Use Python 3.11 or later with Tk and pip. You can do this without Hermes, GitHub, Telegram, SSH or hardware. Run one line at a time.
 
 ```powershell
 python -m pip install -r client/requirements-preview.txt
@@ -85,11 +92,11 @@ Use Hermes Agent 1.1.1, Git, standard Linux utilities and Python 3.10+ as `pytho
 hermes profile create tinytest --no-alias --no-credentials --no-skills
 ```
 
-**Profile created? Go to G2A for a kit or an offline machine.** Use G2B only for a requested GitHub install. Never jump from profile creation to activation. Keep `-p tinytest` on every subsequent Hermes command, including cleanup.
+**After profile creation, choose one installation source.** Use G2B for GitHub or G2A for the matching offline kit. An offline machine needs the bundle. Never jump from profile creation to activation. Keep `-p tinytest` on every subsequent Hermes command, including cleanup.
 
 ## G2 · Linux source
 
-Copy this original file as `INSTALL_FOR_AI.md` into a fresh Linux folder with a simple path like `~/tiny-tv-test` (no spaces or URL punctuation). For the local install, copy the `.bundle` from `gateway` beside it. In a new shell always return to that folder. Use the trusted file with Linux line endings (LF). Check the folder contains this file before continuing. Never save a copy generated in chat.
+For GitHub, open a Linux terminal in the repository root or a folder containing an unchanged copy of this `INSTALL_FOR_AI.md`. For the offline kit, copy its `viewer/INSTALL_FOR_AI.md` and the `.bundle` from `gateway/` to a new Linux folder such as `~/tiny-tv-test` (no spaces or URL punctuation). In a new shell always return to that folder. Use the trusted file with Linux line endings (LF). Check the folder contains this file before continuing. Never save a copy generated in chat.
 
 **Choose one block.** Point to G2A or G2B by name. Use the full block directly from the file. If you cannot copy it verbatim, have the operator copy it locally. The commands read or verify the release ID against this file. Never type the hashes, substitute `main` for `--ref` or switch sources after a failure. End this turn at G2. Ask whether installation succeeded with activation deferred. Give no G3 commands until the result is confirmed. Stop if the block fails or the security scan is blocked. Decline interactive configuration here.
 
@@ -112,12 +119,12 @@ hermes -p tinytest plugins install "file://$PWD/hermes-tiny-tv" --ref "$ref" --n
 
 Keep the checkout. Continue at G3 only after a successful installation. **Skip G2B.**
 
-### G2B · GitHub only on request
+### G2B · GitHub
 
-Use this alternative only after the pinned revision is available on GitHub and the owner has chosen that route. Keep credentials out of the command.
+Use this block for a GitHub installation on Linux. It reads the GitHub revision from the original guide. Keep credentials out of the command. The source ZIP is enough to get this guide, but the installer still needs GitHub access.
 
 ```sh
-ref=$(grep -E '^Commit [0-9a-f]{40}$' INSTALL_FOR_AI.md | cut -d' ' -f2) &&
+ref=$(grep -E '^GitHub [0-9a-f]{40}$' INSTALL_FOR_AI.md | cut -d' ' -f2) &&
 test "${#ref}" -eq 40 &&
 hermes -p tinytest plugins install MrRosc/hermes-tiny-tv --ref "$ref" --no-enable
 ```
@@ -126,7 +133,7 @@ Continue at G3 only on success. Installation leaves the plugin disabled.
 
 ## G3 · Linux activation after a confirmed plugin install
 
-**Require a successful G2A or G2B result.** If only the profile exists, go back to G2. If the user has the kit, give G2A and stop. Never assume installation succeeded.
+**Require a successful G2A or G2B result.** If only the profile exists, return to G2 and use the selected source. Never assume installation succeeded.
 
 ```sh
 hermes -p tinytest plugins enable hermes-tiny-tv
@@ -161,7 +168,7 @@ Confirm a fresh `~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.j
 
 ## L2 · Windows live viewer
 
-From `viewer` run the first two lines of D. Expect 12 rows. Use an existing trusted OpenSSH alias that works without prompts. The remote account needs `python3` and read access to the snapshot. Replace `my-server` locally. Keep the explicit test profile path. For Docker or a different account, use the absolute path visible to the SSH login.
+In the same folder as step D, run its first two commands. Expect 12 rows. Use an existing trusted OpenSSH alias that works without prompts. The remote account needs `python3` and read access to the snapshot. Replace `my-server` locally. Keep the explicit test profile path. For Docker or a different account, use the absolute path visible to the SSH login.
 
 ```powershell
 python -m client --ssh my-server --status '~/.hermes/profiles/tinytest/plugin-data/hermes-tiny-tv/status.json'
@@ -179,7 +186,7 @@ A working TV can keep its firmware. For an unknown board, confirm the firmware a
 
 Use a data cable and close other serial clients. USB HELLO can turn off Wi-Fi on the reference firmware. If that would interrupt service or the port is uncertain, stop. Never scan ports or flash a board during this check.
 
-Use the extracted kit and Python setup from D. From `viewer` in Windows PowerShell, replace `COM12` with the confirmed port.
+Use the Windows folder and Python setup from D. In PowerShell, replace `COM12` with the confirmed port.
 
 ```powershell
 python -m pip install -r client/requirements.txt
@@ -187,7 +194,7 @@ python -m client --check
 python -m client --demo --port COM12
 ```
 
-`--check` renders offline. The USB demo negotiates capabilities and checks frame acknowledgments. Confirm the 12 captions on the panel. For live use, close the desktop window and add `--port COM12` with the actual port to the working viewer command. Confirm a real request on the physical screen. See `viewer/docs/hardware.md` for board details.
+`--check` renders offline. The USB demo negotiates capabilities and checks frame acknowledgments. Confirm the 12 captions on the panel. For live use, close the desktop window and add `--port COM12` with the actual port to the working viewer command. Confirm a real request on the physical screen. See the [hardware guide](docs/hardware.md) for board details.
 
 ## Stop the test
 
@@ -201,7 +208,10 @@ Keep the test profile and the user's files in place.
 
 ## Release data for G2
 
+G2B reads `GitHub`. G2A checks `Commit` and `Bundle`. The two revisions have identical plugin and viewer code. Only five documentation files differ.
+
 ```text
+GitHub 09c8ecec963a778e19f0eaf4fbc06efe67f055a8
 Commit dec342632891dcb4a5f60270b740a082d11dacd0
 Bundle acfb64dd9a8efbc2ff2ac13cf5513ab993da6263b86d29d2f4a1607e3054ba8d
 ```

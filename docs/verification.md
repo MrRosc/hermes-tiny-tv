@@ -20,7 +20,20 @@ On 29 December 2026 the gateway and viewer used the alpha.7 source at `dec342632
 
 The normal Windows viewer recovered with a live SSH connection and a USB acknowledgment after each run, including the timeout. The paired trials did not cover a shared title, a delivery after the bulk clear, a second display or a clean firmware build.
 
-**Separate installation checks.** The offline Git bundle installed in two disposable Linux profiles, one in `in_process` mode and one in `host` mode. Both passed activation, quiet defaults, sender checks, heartbeat updates, simulated activity, bell commands and cleanup. A separate test profile exercised upgrade, rollback and reactivation. These checks used synthetic input. The exact shell walkthrough below used the earlier alpha.6 kit. Installing alpha.7 directly from GitHub remains unverified.
+**Separate installation checks.** The offline Git bundle installed in two disposable Linux profiles, one in `in_process` mode and one in `host` mode. Both passed activation, quiet defaults, sender checks, heartbeat updates, simulated activity, bell commands and cleanup. A separate test profile exercised upgrade, rollback and reactivation. These checks used synthetic input. The exact shell walkthrough below used the earlier alpha.6 kit.
+
+### GitHub source and offline installation
+
+On 29 December 2026, we cloned the private GitHub repository on Windows. The default branch was still on alpha.6. A Linux container with networking disabled received the reviewed Git history and installed both alpha.7 revisions from a local Git URL with activation deferred.
+
+| Profile | Installed revision | Result |
+| --- | --- | --- |
+| In-process | `dec342632891dcb4a5f60270b740a082d11dacd0` | Offline R2 source verified |
+| Separate plugin host | `09c8ecec963a778e19f0eaf4fbc06efe67f055a8` | Source selected by the GitHub guide verified |
+
+For each profile the test checked the recorded commit and 42 tracked files, enabled the plugin, verified quiet defaults, configured a test sender and exercised activity and notification commands with synthetic input. Both profiles unloaded cleanly. The temporary container was removed. The running gateway stayed unchanged.
+
+The first attempt relied on a Git URL rewrite that Hermes ignores during installation. The successful run passed the local URL explicitly. The test separately verified that Hermes expands the repository shorthand to the expected GitHub URL. **A direct HTTPS install by Hermes still needs testing.**
 
 ### Earlier alpha.5 and alpha.6 results
 
